@@ -1,0 +1,13 @@
+# Copy to wrangler.toml. Secrets never go in this file:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+name = "ss707-cortex-api"
+main = "src/index.js"
+compatibility_date = "2026-11-15"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Exact origin of the deployed PWA, comma-separated if more than one.
+ALLOWED_ORIGIN = "https://cortex.example.pages.dev"
+RATE_LIMIT_PER_MIN = "20"
+LOW_MODEL = "claude-haiku-5-5"
+HIGH_MODEL = "claude-sonnet-5-5"
