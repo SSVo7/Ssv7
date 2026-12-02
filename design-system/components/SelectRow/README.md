@@ -1,0 +1,1 @@
+A 52 px row on `surface-field`: label at the leading edge, current value and an up-down chevron at the trailing edge. Tapping opens the consumer's picker. The consumer provides `label`, `value` and `onClick`. Layout mirrors under `dir="rtl"`.

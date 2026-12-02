@@ -1,0 +1,15 @@
+<!-- @dsCard group="Navigation" height=330 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn());
+  }));
+}
+function App() {
+  return h('div', null, Themes(function(){ return h(C.NavBar,{title:'Project Settings'}); }), h('div', {dir:'rtl', style:{marginTop:12}}, h('div',{className:'cn-sheet'}, h(C.NavBar,{title:'إعدادات المشروع', saveLabel:'حفظ', closeLabel:'إغلاق'}))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

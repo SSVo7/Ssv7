@@ -1,0 +1,23 @@
+<!-- @dsCard group="Feedback" height=230 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn(t[0]));
+  }));
+}
+// phone frames: dark LTR, light RTL (Arabic), high contrast LTR
+function Frames(fn) {
+  var F = [['dark','ltr'],['light','rtl'],['hc','ltr']];
+  return h('div', {style:{display:'grid',gap:16}}, F.map(function(f) {
+    return h('div', {key:f[0], 'data-theme':f[0], dir:f[1], className:'cn-sheet', style:{width:375,boxSizing:'border-box',borderRadius:38,overflow:'hidden',outline:'1px solid #8884',paddingBottom:16}}, fn(f[1]==='rtl'));
+  }));
+}
+
+function App() {
+  return Themes(function(){ return h('div',{style:{paddingTop:40,display:'flex',justifyContent:'center'}}, h(C.Tooltip,{text:'Copy link',open:true,children:h(C.IconButton,{icon:'link',label:'Copy link'})})); });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

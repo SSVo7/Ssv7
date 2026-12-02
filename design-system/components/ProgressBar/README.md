@@ -1,0 +1,1 @@
+An 8 px pill track in `ink-placeholder` with a `control-on` fill, an optional label and a percentage in words. Uses `role="progressbar"` with `aria-valuenow`. The consumer provides `value` (0 to 100) and `label`. For unknown durations use `Skeleton`, not an animated bar.

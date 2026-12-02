@@ -1,0 +1,1 @@
+The source screen, rebuilt from components in Dark (left to right), Light (right to left, Arabic) and High contrast. Order: `NavBar`, a `SectionHeading`, `TextField`, `SelectRow`, `TextArea` with its `HelperText`, `ToggleRow` with its `HelperText`, then a second section with `SearchPreview`. Rows are 8 px apart, sections 24 to 40 px apart, with a 16 px gutter.

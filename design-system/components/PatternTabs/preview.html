@@ -1,0 +1,27 @@
+<!-- @dsCard group="Patterns" height=760 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn(t[0]));
+  }));
+}
+// phone frames: dark LTR, light RTL (Arabic), high contrast LTR
+function Frames(fn) {
+  var F = [['dark','ltr'],['light','rtl'],['hc','ltr']];
+  return h('div', {style:{display:'grid',gap:16}}, F.map(function(f) {
+    return h('div', {key:f[0], 'data-theme':f[0], dir:f[1], className:'cn-sheet', style:{width:375,boxSizing:'border-box',borderRadius:38,overflow:'hidden',outline:'1px solid #8884',paddingBottom:16}}, fn(f[1]==='rtl'));
+  }));
+}
+
+function App() {
+  var s = st('general');
+  var panels = {general:'Name, language and description.', seo:'Title and description used by search engines.', domain:'Your-app.chatnow.xyz and custom domains.'};
+  return Themes(function(){ return h('div',{style:{display:'grid',gap:12}},
+    h(C.Tabs,{value:s[0],onChange:s[1],tabs:[{id:'general',label:'General'},{id:'seo',label:'Search'},{id:'domain',label:'Domain'}]}),
+    h(C.HelperText,null,panels[s[0]])); });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

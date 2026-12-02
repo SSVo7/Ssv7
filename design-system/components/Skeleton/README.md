@@ -1,0 +1,1 @@
+A static placeholder block in `surface-control` that stands in for content while it loads. It does not animate and is hidden from screen readers; announce loading with text or a `ProgressBar` instead. The consumer provides `width`, `height` and `radius` to match the content it replaces.

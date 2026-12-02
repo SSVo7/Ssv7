@@ -1,0 +1,1 @@
+A grouped list on `surface-field` with `radius-field`. `List.Item` (also exported as `ListItem`) is a 52 px minimum row with `title`, optional `subtitle` in `ink-muted`, optional `trailing` content and, when `onClick` is set, a chevron that mirrors in RTL. Rows are separated by 1 px lines in `surface-sheet`.

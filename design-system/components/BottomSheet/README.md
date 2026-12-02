@@ -1,0 +1,1 @@
+A sheet that rises from the bottom edge over an `overlay` scrim: `surface-sheet` ground, `radius-sheet` top corners, a grabber, a title and a close button. Escape and the close button call `onClose`. The consumer provides `title`, content and `onClose`, and traps focus. Use it for secondary tasks; use `Dialog` for confirmations.

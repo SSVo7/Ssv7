@@ -1,0 +1,1 @@
+One choice from two to five, on a `surface-field` group. The selected circle is `control-on` with a `knob` dot. Arrow keys move the selection and focus; only the selected radio is in the tab order. The consumer provides `label` (read by screen readers), `options`, `value` and `onChange(id)`. For more than five options use `SelectRow`.

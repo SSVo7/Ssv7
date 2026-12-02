@@ -1,0 +1,1 @@
+A 44 px tap row with a 24 px box and a label. Unchecked: a 2 px `ink-muted` outline (3:1 or better on the surface in every theme). Checked: a `control-on` fill with a `knob`-colored check. The consumer provides `label`, `checked` and `onChange(next)`. Use `ToggleRow` for settings that apply immediately and `Checkbox` for choices confirmed with Save.
