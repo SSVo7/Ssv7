@@ -1,6 +1,7 @@
 import { route, STATUS } from './router.js';
 import { t } from './i18n.js';
 import { load, save, reset, uid, addAudit } from './store.js';
+import { verifyChain } from './seal.js';
 
 let state = load();
 let pending = null; // a decision waiting for the user's approval
@@ -127,7 +128,7 @@ function currentProjectName() {
   return p ? p.name : '';
 }
 
-function doIt() {
+async function doIt() {
   pending = null;
   const text = $('cmd').value;
   const cache = { get: (k) => state.cache[k] };
@@ -136,7 +137,7 @@ function doIt() {
   if (d.status === STATUS.BLOCKED) {
     const msg = d.reason === 'personal_data' ? tr('personal', { kinds: d.kinds.join(', ') }) : d.reason === 'too_long' ? tr('tooLong') : tr('empty');
     showResult(STATUS.BLOCKED, msg);
-    addAudit(state, { route: 'validate', status: STATUS.BLOCKED, reason: d.reason });
+    await addAudit(state, { route: 'validate', status: STATUS.BLOCKED, reason: d.reason });
     persist();
     return;
   }
@@ -151,14 +152,14 @@ function doIt() {
         : tr('searchNone', { q: r.query });
     } else body = r.kind === 'arithmetic' || r.kind === 'percent' ? `= ${r.text}` : r.text;
     showResult(STATUS.LOCAL, body);
-    addAudit(state, { route: 'local', status: STATUS.LOCAL, kind: r.kind });
+    await addAudit(state, { route: 'local', status: STATUS.LOCAL, kind: r.kind });
     persist();
     return;
   }
 
   if (d.status === STATUS.CACHED) {
     showResult(STATUS.CACHED, d.result.text);
-    addAudit(state, { route: 'cache', status: STATUS.CACHED });
+    await addAudit(state, { route: 'cache', status: STATUS.CACHED });
     persist();
     return;
   }
@@ -195,7 +196,7 @@ async function approve() {
       state.currentProject = id;
       showResult(STATUS.DONE, tr('projectAdded'));
     }
-    addAudit(state, { route: 'local', status: STATUS.DONE, kind: d.action.kind });
+    await addAudit(state, { route: 'local', status: STATUS.DONE, kind: d.action.kind });
     persist();
     renderProjects();
     renderTasks();
@@ -206,7 +207,7 @@ async function approve() {
   const base = (state.settings.apiBase || '').replace(/\/+$/, '');
   if (!base) {
     showResult(STATUS.BLOCKED, tr('noServer'));
-    addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'no_server' });
+    await addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'no_server' });
     persist();
     return;
   }
@@ -224,23 +225,23 @@ async function approve() {
     const data = await res.json().catch(() => ({}));
     if (res.status === 422) {
       showResult(STATUS.BLOCKED, tr('personal', { kinds: (data.kinds || []).join(', ') }));
-      addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'server_validation' });
+      await addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'server_validation' });
     } else if (!res.ok) {
       showResult(STATUS.BLOCKED, tr('serverError', { code: res.status }));
-      addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: `http_${res.status}` });
+      await addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: `http_${res.status}` });
     } else if (data.status === STATUS.DONE && typeof data.text === 'string') {
       state.cache[d.key] = data.text;
       const keys = Object.keys(state.cache);
       if (keys.length > 100) delete state.cache[keys[0]];
       showResult(STATUS.DONE, data.text);
-      addAudit(state, { route: data.tier || d.tier, status: STATUS.DONE, model: data.model || d.model });
+      await addAudit(state, { route: data.tier || d.tier, status: STATUS.DONE, model: data.model || d.model });
     } else {
       showResult(STATUS.BLOCKED, tr('refused'));
-      addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: data.reason || 'unknown' });
+      await addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: data.reason || 'unknown' });
     }
   } catch {
     showResult(STATUS.BLOCKED, tr('serverError', { code: 'network' }));
-    addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'network' });
+    await addAudit(state, { route: d.tier, status: STATUS.BLOCKED, reason: 'network' });
   } finally {
     clearTimeout(timer);
     persist();
@@ -296,10 +297,35 @@ function openSheet(kind) {
     const audit = state.audit.length
       ? el('ul', { class: 'list audit' }, ...state.audit.slice(0, 30).map((a) => el('li', {}, `${a.at.slice(0, 19).replace('T', ' ')} · ${a.status} · ${a.route}${a.kind ? ` · ${a.kind}` : ''}${a.reason ? ` · ${a.reason}` : ''}`)))
       : el('p', { class: 'hint' }, tr('auditEmpty'));
+    const sealOut = el('p', { id: 'seal-result', class: 'hint', 'aria-live': 'polite' });
+    const verifyBtn = el('button', {
+      id: 'verify-seal', class: 'btn', type: 'button', onclick: async () => {
+        const r = await verifyChain(state.audit);
+        sealOut.textContent = r.ok
+          ? tr('sealOk', { n: r.count, head: r.head ? r.head.slice(0, 12) : '—' })
+          : tr('sealBroken', { i: r.index + 1 });
+      },
+    }, tr('verify'));
+    const copyBtn = el('button', {
+      class: 'btn', type: 'button', onclick: async () => {
+        const text = JSON.stringify(state.audit, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          sealOut.textContent = tr('copied');
+        } catch {
+          const ta = el('textarea', { class: 'field', rows: '6', readonly: 'readonly' });
+          ta.value = text;
+          sealOut.replaceChildren(tr('copyFail'), ta);
+          ta.select();
+        }
+      },
+    }, tr('copyLog'));
     body.replaceChildren(
       el('label', { for: 'api-base', class: 'label' }, tr('apiBase')), api, note, el('div', { class: 'row' }, saveBtn),
       el('div', { class: 'row' }, notifyBtn, clearBtn), notifyNote,
       el('h3', { class: 'label' }, tr('auditTitle')), audit,
+      el('h3', { class: 'label' }, tr('sealTitle')), el('p', { class: 'hint' }, tr('sealNote')),
+      el('div', { class: 'row' }, verifyBtn, copyBtn), sealOut,
     );
   }
   $('sheet').showModal();

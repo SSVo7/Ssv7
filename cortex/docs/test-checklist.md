@@ -6,9 +6,10 @@
 |---|---|---|
 | Router unit tests (7) | `node --test tests/router.test.mjs` | Pass |
 | Worker tests with a fake model (7) | `node --test tests/worker.test.mjs` | Pass |
-| Browser end-to-end, iPhone 13 profile (17 checks) | `python3 -m http.server 8765 -d pwa` then `node tests/e2e.cjs http://localhost:8765 <shots-dir>` | Pass, no console errors |
+| Sealed log tests (4) | `node --test tests/seal.test.mjs` | Pass |
+| Browser end-to-end, iPhone 13 profile (19 checks) | `python3 -m http.server 8765 -d pwa` then `node tests/e2e.cjs http://localhost:8765 <shots-dir>` | Pass, no console errors |
 
-The end-to-end run covers: RTL default, no horizontal overflow, six quick actions, local arithmetic and VAT, national-ID block, task creation with approval, AI preview with model and cost, "no server" block, an approved AI call against a mocked Worker, cache hit with no second call, files sheet, activity log without command text, English/LTR switch, and an offline reload through the service worker.
+The end-to-end run covers: RTL default, no horizontal overflow, six quick actions, local arithmetic and VAT, national-ID block, task creation with approval, AI preview with model and cost, "no server" block, an approved AI call against a mocked Worker, cache hit with no second call, files sheet, activity log without command text, English/LTR switch, and an offline reload through the service worker, and the sealed log: verifies intact, then detects an edit made directly in storage.
 
 ## Not tested yet
 

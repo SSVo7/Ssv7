@@ -1,3 +1,5 @@
+import { seal } from './seal.js';
+
 // Local-only state. Every read and write is guarded: storage can be blocked or full.
 const KEY = 'ss707.cortex.v1';
 
@@ -51,7 +53,9 @@ export function uid(prefix) {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-// Audit entries never hold the command text, only what happened.
-export function addAudit(state, entry) {
-  state.audit = [{ at: new Date().toISOString(), ...entry }, ...state.audit].slice(0, 200);
+// Audit entries never hold the command text, only what happened. Each entry is sealed (seal.js).
+export async function addAudit(state, entry) {
+  const prev = state.audit.length ? state.audit[0].hash : undefined;
+  const sealed = await seal({ at: new Date().toISOString(), ...entry }, prev);
+  state.audit = [sealed, ...state.audit].slice(0, 200);
 }

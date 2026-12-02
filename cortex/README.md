@@ -17,8 +17,8 @@ Try: `احسب ٢٠٠×١٥٪` · `ضريبة 1000` · `التاريخ` · `مه
 
 ```bash
 cd cortex
-node --test tests/router.test.mjs tests/worker.test.mjs     # 14 tests, no key or network needed
-node tests/e2e.cjs http://localhost:8765 /tmp/shots          # 17 browser checks (needs Playwright)
+node --test tests/router.test.mjs tests/worker.test.mjs tests/seal.test.mjs   # 18 tests, no key or network needed
+node tests/e2e.cjs http://localhost:8765 /tmp/shots          # 19 browser checks (needs Playwright)
 ```
 
 ## Status
@@ -28,6 +28,7 @@ node tests/e2e.cjs http://localhost:8765 /tmp/shots          # 17 browser checks
 | PWA: RTL, offline shell, manifest, install to Home Screen, approval flow, six quick actions, status labels, Arabic/English | Implemented, tested in headless Chromium |
 | Router: validation, personal-data blocks, local rules, cache, tiering, cost estimate | Implemented, tested |
 | Worker `/api/route`: CORS, rate limit, re-validation, tier, Claude call, audit log | Implemented, tested with a fake model; **not run against the real API** |
+| Sealed activity log: SHA-256 hash chain, verify, copy | Implemented, tested. Tamper-evident on the device; server-side signing not built |
 | Web Push | Permission flow and push handler only; sending needs VAPID keys and a server — not set up |
 | Supabase, R2, PostHog, Telegram | Not built (planned) |
 | Expo / App Intent | Specification only (`docs/app-intent-spec.md`) |

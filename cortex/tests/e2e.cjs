@@ -66,7 +66,23 @@ const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}`);
 
   await page.click('[data-qa="settings"]');
   check('activity log records actions without command text', !(await page.locator('.audit').innerText()).includes('تعقيم'));
+  await page.click('#verify-seal');
+  await page.waitForFunction(() => document.querySelector('#seal-result').textContent.length > 0);
+  check('sealed log verifies as intact', (await page.locator('#seal-result').innerText()).includes('سليم'));
   await page.screenshot({ path: `${shots}/settings-ar.png` });
+  await page.click('#sheet button[value="close"]');
+
+  await page.evaluate(() => {
+    const k = 'ss707.cortex.v1';
+    const st = JSON.parse(localStorage.getItem(k));
+    st.audit[1].status = 'DONE-EDITED';
+    localStorage.setItem(k, JSON.stringify(st));
+  });
+  await page.reload();
+  await page.click('[data-qa="settings"]');
+  await page.click('#verify-seal');
+  await page.waitForFunction(() => document.querySelector('#seal-result').textContent.length > 0);
+  check('editing the stored log is detected', (await page.locator('#seal-result').innerText()).includes('معدّل'));
   await page.click('#sheet button[value="close"]');
 
   await page.click('#lang');

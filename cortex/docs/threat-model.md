@@ -12,6 +12,7 @@ Assets: the Claude API key, the API budget, and user trust that nothing is sent 
 | Code injection through calculations | Hand-written arithmetic parser; no `eval` or `Function`. | Built, tested |
 | XSS through user text | All user text is set with `textContent` / DOM nodes, never `innerHTML`. | Built |
 | Sending without consent | Every AI call and every data change waits for «موافقة وتنفيذ». | Built, tested |
+| Someone edits or deletes past actions to hide them | Activity log is a SHA-256 hash chain (`pwa/seal.js`); «تحقق من الختم» reports the first broken entry. Tamper-evident on the device, not tamper-proof: whoever controls the device can rebuild the whole chain. Anchoring the chain head on the server with a signature is the next step. | Built, tested |
 | Prompts leaking into logs or analytics | Activity log and Worker logs hold status, route, model and token counts only. Analytics is not wired. | Built, tested (activity log) |
 | Model refuses or is overloaded | `refusal` maps to `BLOCKED`; Sonnet uses the server-side fallback; upstream errors map to 502 with nothing cached. | Built, tested with a fake model |
 | Stale offline shell after an update | Versioned cache name (`cortex-shell-v1`); old caches deleted on activate. Bump the name on each release. | Built |

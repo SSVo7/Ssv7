@@ -1,5 +1,5 @@
 // Offline app shell. API calls (other origins, non-GET) are never cached here.
-const CACHE = 'cortex-shell-v1';
+const CACHE = 'cortex-shell-v2';
 const SHELL = [
   './',
   'index.html',
@@ -8,6 +8,7 @@ const SHELL = [
   'router.js',
   'i18n.js',
   'store.js',
+  'seal.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',
