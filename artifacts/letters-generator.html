@@ -1,0 +1,300 @@
+<title>مولّد الخطابات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root {
+    --bg: #0f1012; --card: #17191c; --edge: rgba(255,255,255,0.09); --ink: #f2f4f5; --muted: #a3a9ae;
+    --accent: #8fdcff; --on-accent: #04131b; --amber: #ffcf66; --ok: #9fe3bd; --danger: #ff9b85;
+    --radius: 18px;
+    --font: -apple-system, "SF Arabic", "SF Pro Text", "Geeza Pro", "Noto Naskh Arabic", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  [hidden] { display: none !important; }
+  body { font-size: 17px; line-height: 1.55; -webkit-text-size-adjust: 100%;
+    padding: calc(env(safe-area-inset-top,0px) + 16px) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px, env(safe-area-inset-left,0px)); }
+  .wrap { max-width: 620px; margin: 0 auto; display: grid; gap: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 700; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .note { margin: 0; font-size: 13px; color: var(--muted); }
+  .seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--card); border: 1px solid var(--edge); border-radius: 999px; }
+  .seg button { min-height: 40px; padding-inline: 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--ink); color: #0f1012; font-weight: 700; }
+  .tabs { display: flex; }
+  .tabs .seg { width: 100%; } .tabs .seg button { flex: 1; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grid .full { grid-column: 1 / -1; }
+  label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: rgba(0,0,0,0.35); border: 1px solid var(--edge); border-radius: 14px; padding: 11px 12px; min-height: 46px; }
+  textarea { resize: vertical; min-height: 84px; }
+  input::placeholder, textarea::placeholder { color: #80868b; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn { min-height: 46px; padding-inline: 18px; border-radius: 999px; border: 1px solid var(--edge); background: rgba(255,255,255,0.08); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .btn.big { min-height: 56px; width: 100%; font-size: 19px; }
+  .btn:active { transform: scale(0.99); }
+  .miss { background: rgba(255,207,102,0.12); border: 1px solid rgba(255,207,102,0.45); color: var(--amber); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+  .good { background: rgba(159,227,189,0.12); border: 1px solid rgba(159,227,189,0.4); color: var(--ok); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+  .letter { white-space: pre-wrap; word-break: break-word; background: rgba(0,0,0,0.35); border: 1px solid var(--edge); border-radius: 14px; padding: 14px; font-size: 16px; line-height: 1.8; }
+  .letter mark { background: rgba(255,207,102,0.22); color: var(--amber); border-radius: 6px; padding: 0 4px; }
+  .chip { display: inline-flex; align-items: center; height: 26px; padding-inline: 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.12); }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--ok); }
+  .task { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; align-items: start; padding: 10px; border-radius: 14px; background: rgba(0,0,0,0.3); }
+  .task input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; margin: 2px 0 0; accent-color: #8fdcff; }
+  .task .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .task .meta input { min-height: 38px; font-size: 14px; padding: 6px 10px; width: auto; flex: 1; min-width: 120px; }
+  .task.done .t { color: var(--muted); text-decoration: line-through; }
+  .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; min-height: 38px; padding: 0 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 460px) { .grid { grid-template-columns: minmax(0,1fr); } }
+  @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>مولّد الخطابات</h1>
+    <div class="seg" role="group" aria-label="Language"><button type="button" id="lang-ar" aria-pressed="true">عربي</button><button type="button" id="lang-en" aria-pressed="false">EN</button></div>
+  </header>
+  <p class="note">قوالب عامة تُعبّأ من بياناتك فقط. كل ما تتركه فارغاً يظهر بين أقواس لتكمله. راجع الخطاب بنفسك قبل الإرسال، وللخطابات القانونية راجع محامياً. البيانات تُحفظ على هذا الجهاز وحده.</p>
+
+  <div class="tabs"><div class="seg" role="tablist" style="width:100%">
+    <button type="button" role="tab" id="tab-letters" aria-selected="true">الخطابات</button>
+    <button type="button" role="tab" id="tab-tasks" aria-selected="false">المهام</button>
+  </div></div>
+
+  <section id="pane-letters" class="wrap" style="gap:14px">
+    <div class="card">
+      <h2>بياناتك (تُدخل مرة واحدة)</h2>
+      <div class="grid">
+        <label class="full">اسم الجهة أو الشخص المُرسِل<input id="f-sender" autocomplete="off"></label>
+        <label>رقم السجل التجاري (إن وُجد)<input id="f-cr" inputmode="numeric" autocomplete="off"></label>
+        <label>المدينة<input id="f-city" autocomplete="off"></label>
+        <label class="full">الجهة المخاطَبة<input id="f-recipient" autocomplete="off" placeholder="مثال: سعادة مدير إدارة التمويل"></label>
+        <label class="full">اسم البرنامج أو الجهة المانحة (للتقديم)<input id="f-program" autocomplete="off"></label>
+        <label>المبلغ<input id="f-amount" inputmode="decimal" autocomplete="off" placeholder="200000"></label>
+        <label>العملة<input id="f-currency" value="ريال سعودي" autocomplete="off"></label>
+        <label class="full">الغرض أو وصف المشروع<textarea id="f-purpose"></textarea></label>
+        <label class="full">المرفقات (افصل بفاصلة)<input id="f-attach" autocomplete="off" placeholder="السجل التجاري، شهادة البنك، خطة المشروع"></label>
+        <label>اسم المسؤول عن التواصل<input id="f-person" autocomplete="off"></label>
+        <label>وسيلة التواصل<input id="f-contact" autocomplete="off"></label>
+        <label class="full">أساس المطالبة (عقد أو فاتورة أو رقم مرجع)<input id="f-basis" autocomplete="off"></label>
+        <label>مدة السداد (أيام)<input id="f-days" inputmode="numeric" autocomplete="off" value="15"></label>
+        <label>المفوَّض (للتفويض)<input id="f-delegate" autocomplete="off"></label>
+        <label class="full">نطاق التفويض<input id="f-scope" autocomplete="off" placeholder="مثال: تقديم الطلب ومتابعته لدى الجهة"></label>
+        <label>يسري من<input id="f-from" type="date"></label>
+        <label>إلى<input id="f-to" type="date"></label>
+      </div>
+      <label>نوع الخطاب
+        <select id="f-type">
+          <option value="funding">طلب تمويل أو منحة</option>
+          <option value="cover">خطاب تقديم ملف</option>
+          <option value="claim">إشعار مطالبة</option>
+          <option value="auth">خطاب تفويض</option>
+        </select>
+      </label>
+      <button class="btn primary big" type="button" id="gen-all">جهّز كل الخطابات بضغطة واحدة</button>
+      <div class="row"><button class="btn" type="button" id="gen-one">جهّز الخطاب المختار فقط</button><button class="link" type="button" id="clear">مسح البيانات</button></div>
+    </div>
+    <div id="out" class="wrap" style="gap:14px" aria-live="polite"></div>
+  </section>
+
+  <section id="pane-tasks" class="wrap" style="gap:14px" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2>إنجاز المهام</h2><span class="chip" id="pct">٠٪</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div style="width:0%"></div></div>
+      <p class="note">النسبة تقيس ما أنجزته من قائمتك، ولا تتنبأ بقبول الطلب.</p>
+    </div>
+    <div class="card" id="tasks"></div>
+    <div class="card">
+      <h2>إضافة مهمة</h2>
+      <div class="grid">
+        <label class="full">المهمة<input id="t-title" autocomplete="off"></label>
+        <label class="full">المسؤول<input id="t-owner" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn primary" type="button" id="t-add">إضافة</button><button class="btn" type="button" id="t-preset">أضف المهام المقترحة</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = 'svo7.letters.v1';
+  var IDS = ['sender','cr','city','recipient','program','amount','currency','purpose','attach','person','contact','basis','days','delegate','scope','from','to'];
+  var state = load();
+  var lang = state.lang || 'ar';
+
+  function load() { try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : { f: {}, tasks: [], lang: 'ar' }; } catch (e) { return { f: {}, tasks: [], lang: 'ar' }; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- helpers ----------
+  function today() {
+    var d = new Date();
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { dateStyle: 'long' }).format(d);
+  }
+  function fmtDate(v) { if (!v) return ''; var d = new Date(v + 'T00:00:00'); return isNaN(d) ? v : new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { dateStyle: 'long' }).format(d); }
+  function fmtAmount(v) { var n = Number(String(v).replace(/[,٬\s]/g, '')); return isFinite(n) && v !== '' ? new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(n) : ''; }
+  function get(id) { var el = $('f-' + id); return el ? el.value.trim() : ''; }
+
+  // A value, or a visible placeholder so nothing is invented.
+  function V(missing, key, label, value) {
+    if (value) return { t: value, ph: false };
+    missing.push(label);
+    return { t: '[' + (lang === 'ar' ? 'اكتب: ' : 'fill in: ') + label + ']', ph: true };
+  }
+
+  var L = {
+    ar: {
+      lbl: { sender: 'اسم المُرسِل', recipient: 'الجهة المخاطَبة', amount: 'المبلغ', purpose: 'الغرض', program: 'اسم البرنامج', contactP: 'مسؤول التواصل', contact: 'وسيلة التواصل', basis: 'أساس المطالبة', delegate: 'اسم المفوَّض', scope: 'نطاق التفويض', from: 'تاريخ البداية', to: 'تاريخ النهاية' },
+      name: { funding: 'طلب تمويل أو منحة', cover: 'خطاب تقديم ملف', claim: 'إشعار مطالبة', auth: 'خطاب تفويض' }
+    },
+    en: {
+      lbl: { sender: 'sender name', recipient: 'recipient', amount: 'amount', purpose: 'purpose', program: 'program name', contactP: 'contact person', contact: 'contact details', basis: 'basis of claim', delegate: 'delegate name', scope: 'scope of authorization', from: 'start date', to: 'end date' },
+      name: { funding: 'Funding request', cover: 'Application cover letter', claim: 'Payment claim notice', auth: 'Letter of authorization' }
+    }
+  };
+
+  // Each builder returns { text, missing }. Parts marked as placeholders are wrapped later.
+  function build(type) {
+    var m = [], l = L[lang].lbl;
+    var sender = V(m, 'sender', l.sender, get('sender')), recipient = V(m, 'recipient', l.recipient, get('recipient'));
+    var cr = get('cr'), city = get('city'), cur = get('currency') || (lang === 'ar' ? 'ريال سعودي' : 'SAR');
+    var amt = fmtAmount(get('amount'));
+    var person = V(m, 'person', l.contactP, get('person')), contact = V(m, 'contact', l.contact, get('contact'));
+    var attach = get('attach');
+    var parts = [];
+    function P(x) { parts.push(x); return x.t; }
+    var date = today();
+    var senderLine = P(sender) + (cr ? (lang === 'ar' ? ' (سجل تجاري رقم ' + cr + ')' : ' (CR No. ' + cr + ')') : '');
+    var dateLine = (city ? city + '، ' : '') + date;
+    var text;
+    if (lang === 'ar') {
+      var head = 'بسم الله الرحمن الرحيم\n\nالتاريخ: ' + dateLine + '\nإلى: ' + P(recipient) + '\n';
+      var tail = '\nوتفضلوا بقبول فائق الاحترام والتقدير،\n\n' + P(sender) + '\n' + P(person) + '\n' + P(contact);
+      var attLine = attach ? '\nالمرفقات: ' + attach.split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean).join('، ') + '.\n' : '';
+      if (type === 'funding') {
+        var a = amt ? { t: amt + ' ' + cur, ph: false } : V(m, 'amount', l.amount, ''); var pu = V(m, 'purpose', l.purpose, get('purpose'));
+        text = head + 'الموضوع: طلب تمويل بمبلغ ' + P(a) + '\n\nالسلام عليكم ورحمة الله وبركاته،\n\nنتقدم إليكم، ' + senderLine + '، بطلب تمويل بمبلغ ' + a.t + ' لتنفيذ: ' + P(pu) + '.\n' + attLine + '\nنأمل التكرم بالنظر في طلبنا، ونحن على استعداد لتزويدكم بأي معلومات أو مستندات إضافية.\n' + tail;
+      } else if (type === 'cover') {
+        var pr = V(m, 'program', l.program, get('program'));
+        text = head + 'الموضوع: تقديم ملف طلب إلى ' + P(pr) + '\n\nالسلام عليكم ورحمة الله وبركاته،\n\nيسرنا، ' + senderLine + '، أن نتقدم إليكم بملف الطلب الخاص ببرنامج ' + pr.t + (amt ? '، والمتضمن طلباً بمبلغ ' + amt + ' ' + cur : '') + '.\n' + attLine + '\nنرجو تأكيد استلام الملف، ونرحب بأي استفسار أو طلب لمستندات إضافية.\n' + tail;
+      } else if (type === 'claim') {
+        var a2 = amt ? { t: amt + ' ' + cur, ph: false } : V(m, 'amount', l.amount, ''); var b = V(m, 'basis', l.basis, get('basis')); var days = get('days') || '15';
+        text = head + 'الموضوع: إشعار مطالبة بمبلغ ' + P(a2) + '\n\nالسلام عليكم ورحمة الله وبركاته،\n\nبالإشارة إلى ' + P(b) + '، نفيدكم بأن لـ' + senderLine + ' لديكم مستحقات بمبلغ ' + a2.t + '.\n\nنأمل سداد المبلغ خلال ' + days + ' يوماً من تاريخ هذا الخطاب، أو إفادتنا بما لديكم من ملاحظات خطياً خلال المدة نفسها.\n' + attLine + tail;
+      } else {
+        var d = V(m, 'delegate', l.delegate, get('delegate')), sc = V(m, 'scope', l.scope, get('scope')); var f = fmtDate(get('from')), t2 = fmtDate(get('to'));
+        var ff = f ? { t: f, ph: false } : V(m, 'from', l.from, ''), tt = t2 ? { t: t2, ph: false } : V(m, 'to', l.to, '');
+        text = head + 'الموضوع: خطاب تفويض\n\nالسلام عليكم ورحمة الله وبركاته،\n\nنفوّض نحن، ' + senderLine + '، السيد/ة ' + P(d) + ' بتمثيلنا في: ' + P(sc) + ' لدى ' + recipient.t + '.\n\nويسري هذا التفويض من ' + P(ff) + ' إلى ' + P(tt) + '.\n' + tail;
+      }
+    } else {
+      var headE = 'Date: ' + dateLine + '\nTo: ' + P(recipient) + '\n';
+      var tailE = '\nSincerely,\n\n' + P(sender) + '\n' + P(person) + '\n' + P(contact);
+      var attE = attach ? '\nAttachments: ' + attach.split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean).join('; ') + '.\n' : '';
+      if (type === 'funding') {
+        var aE = amt ? { t: cur + ' ' + amt, ph: false } : V(m, 'amount', l.amount, ''); var puE = V(m, 'purpose', l.purpose, get('purpose'));
+        text = headE + 'Subject: Funding request of ' + P(aE) + '\n\nDear Sir or Madam,\n\n' + senderLine + ' respectfully requests funding of ' + aE.t + ' to carry out: ' + P(puE) + '.\n' + attE + '\nWe would be glad to provide any further information or documents you need.\n' + tailE;
+      } else if (type === 'cover') {
+        var prE = V(m, 'program', l.program, get('program'));
+        text = headE + 'Subject: Application submission to ' + P(prE) + '\n\nDear Sir or Madam,\n\n' + senderLine + ' is pleased to submit its application to ' + prE.t + (amt ? ', requesting ' + cur + ' ' + amt : '') + '.\n' + attE + '\nPlease confirm receipt. We welcome any questions or requests for additional documents.\n' + tailE;
+      } else if (type === 'claim') {
+        var aC = amt ? { t: cur + ' ' + amt, ph: false } : V(m, 'amount', l.amount, ''); var bE = V(m, 'basis', l.basis, get('basis')); var dy = get('days') || '15';
+        text = headE + 'Subject: Notice of payment claim of ' + P(aC) + '\n\nDear Sir or Madam,\n\nWith reference to ' + P(bE) + ', we notify you that ' + senderLine + ' is owed ' + aC.t + '.\n\nPlease pay within ' + dy + ' days of this letter, or send us your written comments within the same period.\n' + attE + tailE;
+      } else {
+        var dE = V(m, 'delegate', l.delegate, get('delegate')), sE = V(m, 'scope', l.scope, get('scope')); var fE = fmtDate(get('from')), tE = fmtDate(get('to'));
+        var ffE = fE ? { t: fE, ph: false } : V(m, 'from', l.from, ''), ttE = tE ? { t: tE, ph: false } : V(m, 'to', l.to, '');
+        text = headE + 'Subject: Letter of authorization\n\nDear Sir or Madam,\n\n' + senderLine + ' hereby authorizes ' + P(dE) + ' to represent it in: ' + P(sE) + ' before ' + recipient.t + '.\n\nThis authorization is valid from ' + P(ffE) + ' to ' + P(ttE) + '.\n' + tailE;
+      }
+    }
+    return { text: text, missing: m.filter(function (x, i, a) { return a.indexOf(x) === i; }) };
+  }
+
+  // ---------- rendering letters ----------
+  function renderText(container, text) {
+    container.replaceChildren();
+    var re = /\[(?:اكتب: |fill in: )[^\]]+\]/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) container.append(text.slice(last, m.index));
+      var mk = document.createElement('mark'); mk.textContent = m[0]; container.append(mk);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) container.append(text.slice(last));
+  }
+  function copyText(text, note) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true; ta.style.minHeight = '120px';
+      note.replaceChildren(document.createTextNode(lang === 'ar' ? 'حدد النص وانسخه:' : 'Select the text and copy it:'), ta); ta.select();
+    }
+    try { navigator.clipboard.writeText(text).then(function () { note.textContent = lang === 'ar' ? 'تم النسخ.' : 'Copied.'; }, fallback); } catch (e) { fallback(); }
+  }
+  function card(type, res) {
+    var c = document.createElement('div'); c.className = 'card';
+    var h = document.createElement('div'); h.className = 'row'; h.style.justifyContent = 'space-between';
+    var t = document.createElement('h2'); t.textContent = L[lang].name[type]; h.append(t);
+    c.append(h);
+    var s = document.createElement('div');
+    if (res.missing.length) { s.className = 'miss'; s.textContent = (lang === 'ar' ? 'ينقص: ' : 'Missing: ') + res.missing.join(lang === 'ar' ? '، ' : ', '); }
+    else { s.className = 'good'; s.textContent = lang === 'ar' ? 'كل الحقول مكتملة. راجعه قبل الإرسال.' : 'All fields filled. Review before sending.'; }
+    c.append(s);
+    var body = document.createElement('div'); body.className = 'letter'; renderText(body, res.text); c.append(body);
+    var note = document.createElement('p'); note.className = 'note'; note.setAttribute('aria-live', 'polite');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = lang === 'ar' ? 'نسخ الخطاب' : 'Copy letter';
+    b.addEventListener('click', function () { copyText(res.text, note); });
+    c.append(b, note);
+    return c;
+  }
+  function renderLetters(types) {
+    var out = $('out'); out.replaceChildren();
+    types.forEach(function (ty) { out.append(card(ty, build(ty))); });
+    out.firstChild && out.firstChild.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // ---------- persistence of fields ----------
+  function applyFields() { IDS.forEach(function (id) { var el = $('f-' + id); if (el && state.f[id] !== undefined) el.value = state.f[id]; }); if (state.type) $('f-type').value = state.type; }
+  function collect() { IDS.forEach(function (id) { var el = $('f-' + id); if (el) state.f[id] = el.value; }); state.lang = lang; state.type = $('f-type').value; save(); }
+  IDS.forEach(function (id) { var el = $('f-' + id); if (el) el.addEventListener('input', collect); });
+  $('f-type').addEventListener('change', collect);
+
+  // ---------- tasks ----------
+  var PRESET = ['استخراج السجل التجاري أو وثيقة الكيان', 'شهادة من البنك بتفاصيل الحساب', 'مستندات تثبت النشاط (عقود أو فواتير)', 'خطة المشروع والميزانية بالأرقام الحقيقية', 'تفويض موقّع إن كان غيرك سيقدّم', 'مراجعة الخطابات من محامٍ أو مختص', 'التقديم من بوابة الجهة بحسابك', 'تسجيل رقم الطلب ومتابعة الرد'];
+  function addTask(title, owner) { if (!title.trim()) return; state.tasks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title.trim(), owner: (owner || '').trim(), done: false }); save(); renderTasks(); }
+  function renderTasks() {
+    var box = $('tasks'); box.replaceChildren();
+    if (!state.tasks.length) { var p = document.createElement('p'); p.className = 'note'; p.textContent = 'لا مهام بعد. اضغط «أضف المهام المقترحة» أو أضف مهمة.'; box.append(p); }
+    state.tasks.forEach(function (t) {
+      var row = document.createElement('div'); row.className = 'task' + (t.done ? ' done' : '');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done; cb.id = 'cb-' + t.id; cb.setAttribute('aria-label', t.title);
+      cb.addEventListener('change', function () { t.done = cb.checked; save(); renderTasks(); });
+      var right = document.createElement('div');
+      var title = document.createElement('div'); title.className = 't'; title.textContent = t.title;
+      var meta = document.createElement('div'); meta.className = 'meta';
+      var own = document.createElement('input'); own.value = t.owner; own.placeholder = 'المسؤول'; own.setAttribute('aria-label', 'المسؤول عن: ' + t.title);
+      own.addEventListener('input', function () { t.owner = own.value; save(); });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'link'; del.textContent = 'حذف';
+      del.addEventListener('click', function () { state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; }); save(); renderTasks(); });
+      meta.append(own, del); right.append(title, meta); row.append(cb, right); box.append(row);
+    });
+    var done = state.tasks.filter(function (t) { return t.done; }).length, pct = state.tasks.length ? Math.round(done / state.tasks.length * 100) : 0;
+    $('pct').textContent = new Intl.NumberFormat('ar-SA').format(pct) + '٪';
+    $('bar').setAttribute('aria-valuenow', pct); $('bar').firstChild.style.width = pct + '%';
+  }
+
+  // ---------- wiring ----------
+  $('gen-all').addEventListener('click', function () { collect(); renderLetters(['funding', 'cover', 'claim', 'auth']); });
+  $('gen-one').addEventListener('click', function () { collect(); renderLetters([$('f-type').value]); });
+  $('clear').addEventListener('click', function () { state.f = {}; IDS.forEach(function (id) { var el = $('f-' + id); if (el) el.value = id === 'currency' ? 'ريال سعودي' : id === 'days' ? '15' : ''; }); collect(); $('out').replaceChildren(); });
+  $('t-add').addEventListener('click', function () { addTask($('t-title').value, $('t-owner').value); $('t-title').value = ''; $('t-owner').value = ''; });
+  $('t-preset').addEventListener('click', function () { PRESET.forEach(function (t) { if (!state.tasks.some(function (x) { return x.title === t; })) addTask(t, ''); }); });
+  function setLang(l) { lang = l; $('lang-ar').setAttribute('aria-pressed', l === 'ar'); $('lang-en').setAttribute('aria-pressed', l === 'en'); collect(); if ($('out').children.length) { renderLetters(['funding', 'cover', 'claim', 'auth']); } }
+  $('lang-ar').addEventListener('click', function () { setLang('ar'); }); $('lang-en').addEventListener('click', function () { setLang('en'); });
+  function tab(which) {
+    $('pane-letters').hidden = which !== 'letters'; $('pane-tasks').hidden = which !== 'tasks';
+    $('tab-letters').setAttribute('aria-selected', which === 'letters'); $('tab-tasks').setAttribute('aria-selected', which === 'tasks');
+  }
+  $('tab-letters').addEventListener('click', function () { tab('letters'); }); $('tab-tasks').addEventListener('click', function () { tab('tasks'); });
+
+  applyFields(); setLang(lang === 'en' ? 'en' : 'ar'); renderTasks();
+})();
+</script>

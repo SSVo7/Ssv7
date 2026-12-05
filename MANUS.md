@@ -1,6 +1,6 @@
 # Brief for Manus (and any other coding agent)
 
-Read this file first. It is the project's shared context.
+Read `HANDOFF.md` first for the current state and the stop protocol. This file holds the working rules.
 
 ## Project
 

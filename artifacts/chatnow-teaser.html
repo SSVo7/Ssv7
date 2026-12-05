@@ -1,0 +1,468 @@
+<title>Chatnow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--surface-sheet:#1c1c1e;--surface-field:#2c2c2e;--surface-control:#3a3a3c;--ink:#ffffff;--ink-muted:#98989e;--ink-placeholder:#656569;--accent:#5050ba;--on-accent:#ffffff;--serp-surface:#ffffff;--serp-title:#180ea4;--serp-url:#2a642a;--serp-snippet:#545454;--control-on:#7c7cf0;--on-ink:#1c1c1e;--border:#00000000;--focus-ring:#ffffff;--overlay:#000000a6;--success:#56b4e9;--on-success:#000000;--danger:#d55e00;--on-danger:#000000;--warning:#e69f00;--on-warning:#000000;--knob:#ffffff;--space-1:4px;--space-2:8px;--space-4:16px;--space-inset:18px;--space-6:24px;--space-10:40px;--radius-field:26px;--radius-sheet:38px;--radius-full:999px;--size-row:52px;--size-textarea:156px;--size-control:44px;--size-switch-w:63px;--size-switch-h:28px;--size-knob-w:37px;--size-knob-h:24px;--size-check:24px;--font-sans:-apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;color-scheme:dark;}
+.cn-sheet { background: var(--surface-sheet); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 22px; }
+.cn-sheet [dir="rtl"], [dir="rtl"].cn-sheet { text-align: start; }
+button { font-family: var(--font-sans); }
+.cn-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-inline: var(--space-4); min-height: 76px; }
+.cn-nav > :first-child { justify-self: start; }
+.cn-nav > :last-child { justify-self: end; }
+.cn-nav-title { margin: 0; font: 600 17px/22px var(--font-sans); color: var(--ink); }
+.cn-btn { height: var(--size-control); padding-inline: 24px; border: 0; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font: 600 17px/22px var(--font-sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--border); }
+.cn-btn-secondary { background: var(--surface-control); color: var(--ink); }
+.cn-btn:hover, .cn-icon-btn:hover { filter: brightness(1.12); }
+.cn-btn:active, .cn-icon-btn:active { filter: brightness(.88); }
+.cn-btn:disabled { opacity: .5; cursor: default; filter: none; }
+.cn-icon-btn { width: var(--size-control); height: var(--size-control); display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--surface-control); color: var(--ink); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px var(--border); flex: none; }
+.cn-icon-btn-sm { width: 32px; height: 32px; }
+.cn-btn:focus-visible, .cn-check:focus-visible, .cn-menu-item:focus-visible, .cn-search-input:focus-visible, .cn-search-clear:focus-visible, .cn-icon-btn:focus-visible, .cn-switch:focus-visible, .cn-select:focus-visible, .cn-field:focus-visible, .cn-tab:focus-visible, .cn-seg-opt:focus-visible, .cn-li:focus-visible, .cn-slider:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cn-section { margin: 0; font: 600 20px/25px var(--font-sans); color: var(--ink); }
+.cn-helper { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.cn-field, .cn-row { box-sizing: border-box; width: 100%; background: var(--surface-field); color: var(--ink); border: 0; border-radius: var(--radius-field); padding-inline: var(--space-inset); font: 400 17px/22px var(--font-sans); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-field { height: var(--size-row); }
+.cn-field::placeholder { color: var(--ink-placeholder); opacity: 1; }
+.cn-field:disabled { opacity: .5; }
+.cn-textarea { height: auto; min-height: var(--size-textarea); padding-block: 15px; resize: none; display: block; }
+.cn-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); height: var(--size-row); text-align: start; }
+.cn-select { cursor: pointer; }
+.cn-select:hover { filter: brightness(1.12); }
+.cn-select-value { display: inline-flex; align-items: center; gap: var(--space-1); }
+.cn-switch { position: relative; width: var(--size-switch-w); height: var(--size-switch-h); border: 0; padding: 0; border-radius: var(--radius-full); background: var(--ink-placeholder); cursor: pointer; flex: none; }
+.cn-switch.is-on { background: var(--control-on); }
+.cn-knob { position: absolute; top: 2px; inset-inline-start: 2px; width: var(--size-knob-w); height: var(--size-knob-h); border-radius: var(--radius-full); background: var(--knob); transition: inset-inline-start .2s; }
+.cn-switch.is-on .cn-knob { inset-inline-start: calc(var(--size-switch-w) - var(--size-knob-w) - 2px); }
+.cn-serp { box-sizing: border-box; background: var(--serp-surface); border-radius: var(--radius-field); padding: 20px 23px 22px; font-family: var(--font-sans); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-serp-title { font: 400 17px/22px var(--font-sans); color: var(--serp-title); }
+.cn-serp-url, .cn-serp-desc { font: 400 15px/20px var(--font-sans); }
+.cn-serp-url { color: var(--serp-url); }
+.cn-serp-desc { color: var(--serp-snippet); }
+.cn-toast { display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; width: 100%; padding: 14px 16px; background: var(--surface-field); color: var(--ink); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-toast-icon { flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; }
+.cn-toast-body { flex: 1; min-width: 0; }
+.cn-toast-title { font: 600 17px/22px var(--font-sans); }
+.cn-toast-text { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.s-success { background: var(--success); color: var(--on-success); } .s-danger { background: var(--danger); color: var(--on-danger); } .s-warning { background: var(--warning); color: var(--on-warning); } .s-info { background: var(--surface-control); color: var(--ink); } .s-neutral { background: var(--surface-control); color: var(--ink); }
+.cn-dialog { box-sizing: border-box; width: 100%; max-width: 343px; margin-inline: auto; padding: 24px; background: var(--surface-field); color: var(--ink); border-radius: var(--radius-sheet); box-shadow: inset 0 0 0 1px var(--border); display: grid; gap: var(--space-2); }
+.cn-dialog-title { margin: 0; font: 600 20px/25px var(--font-sans); }
+.cn-dialog-text { font: 400 17px/22px var(--font-sans); color: var(--ink); }
+.cn-dialog-actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4); }
+.cn-scrim { background: var(--overlay); padding: 24px 16px; }
+.cn-tabs { display: flex; gap: 24px; box-shadow: inset 0 -1px 0 var(--surface-control); }
+.cn-tab { background: none; border: 0; padding: 12px 0; font: 400 17px/22px var(--font-sans); color: var(--ink-muted); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.cn-tab:hover { color: var(--ink); }
+.cn-tab.is-sel { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.cn-list { background: var(--surface-field); border-radius: var(--radius-field); overflow: hidden; box-shadow: inset 0 0 0 1px var(--border); }
+.cn-li { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: var(--size-row); padding: 10px var(--space-inset); background: none; border: 0; color: var(--ink); text-align: start; font: 400 17px/22px var(--font-sans); }
+button.cn-li { cursor: pointer; } button.cn-li:hover { filter: brightness(1.12); }
+.cn-li + .cn-li { box-shadow: inset 0 1px 0 var(--surface-sheet); }
+.cn-li-main { flex: 1; display: grid; min-width: 0; } .cn-li-sub { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); } .cn-li-trail { color: var(--ink-muted); } .cn-li-chev { color: var(--ink-muted); }
+[dir="rtl"] .cn-li-chev { transform: scaleX(-1); }
+.cn-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--surface-control); color: var(--ink); font-family: var(--font-sans); font-weight: 600; overflow: hidden; flex: none; }
+.cn-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cn-badge { display: inline-flex; align-items: center; height: 24px; padding-inline: 10px; border-radius: var(--radius-full); font: 600 13px/18px var(--font-sans); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; cursor: pointer; --pct: 50%; }
+.cn-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(var(--control-on), var(--control-on)) 0 0 / var(--pct) 100% no-repeat, var(--ink-placeholder); }
+.cn-slider:dir(rtl)::-webkit-slider-runnable-track { background-position: 100% 0, 0 0; }
+.cn-slider::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(var(--control-on), var(--control-on)) 0 0 / var(--pct) 100% no-repeat, var(--ink-placeholder); }
+.cn-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 37px; height: 24px; margin-top: -10px; border-radius: 999px; background: var(--knob); border: 0; box-shadow: 0 0 0 1px var(--border); }
+.cn-slider::-moz-range-thumb { width: 37px; height: 24px; border-radius: 999px; background: var(--knob); border: 0; }
+.cn-seg { display: flex; padding: 4px; gap: 4px; background: var(--surface-field); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-seg-opt { flex: 1; height: 36px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); cursor: pointer; padding-inline: 12px; }
+.cn-seg-opt.is-sel { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.cn-empty { display: grid; justify-items: center; gap: var(--space-2); text-align: center; padding: var(--space-10) var(--space-4); }
+.cn-empty-title { margin: 0; font: 600 20px/25px var(--font-sans); color: var(--ink); }
+.cn-empty .cn-btn { margin-top: var(--space-4); }
+@media (prefers-reduced-motion: reduce) { .cn-knob { transition: none; } }
+
+.cn-field.is-error { box-shadow: inset 0 0 0 2px var(--danger); }
+.cn-error { display: flex; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline: var(--space-inset); font: 400 13px/18px var(--font-sans); color: var(--ink); }
+.cn-error svg { color: var(--danger); flex: none; }
+.cn-search { gap: 10px; }
+.cn-search-ico { color: var(--ink-muted); flex: none; }
+.cn-search-input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; color: var(--ink); font: 400 17px/22px var(--font-sans); padding: 0; outline: none; }
+.cn-search-input::placeholder { color: var(--ink-placeholder); opacity: 1; }
+.cn-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cn-search-clear { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--surface-control); color: var(--ink); cursor: pointer; padding: 0; flex: none; }
+.cn-check { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--size-control); box-sizing: border-box; padding: 0 var(--space-inset); background: none; border: 0; color: var(--ink); font: 400 17px/22px var(--font-sans); cursor: pointer; text-align: start; }
+.cn-box, .cn-circle { flex: none; box-sizing: border-box; width: var(--size-check); height: var(--size-check); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px var(--ink-muted); color: var(--knob); }
+.cn-box { border-radius: 8px; } .cn-circle { border-radius: var(--radius-full); }
+.cn-box.is-on, .cn-circle.is-on { background: var(--control-on); box-shadow: none; }
+.cn-dot { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--knob); }
+.cn-radios { display: grid; background: var(--surface-field); border-radius: var(--radius-field); padding-block: 4px; box-shadow: inset 0 0 0 1px var(--border); }
+.cn-stepper-ctl { display: inline-flex; align-items: center; gap: 12px; }
+.cn-stepper-val { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+.cn-progress-wrap { display: grid; gap: var(--space-2); color: var(--ink); font: 400 17px/22px var(--font-sans); }
+.cn-progress-head { display: flex; justify-content: space-between; }
+.cn-progress { height: 8px; border-radius: var(--radius-full); background: var(--ink-placeholder); overflow: hidden; }
+.cn-progress-fill { height: 100%; background: var(--control-on); border-radius: var(--radius-full); }
+.cn-menu { display: grid; min-width: 220px; padding: 6px; background: var(--surface-field); border-radius: var(--radius-field); box-shadow: inset 0 0 0 1px var(--border); }
+.cn-menu-item { display: flex; align-items: center; gap: 12px; min-height: var(--size-control); padding: 0 12px; border: 0; border-radius: 20px; background: none; color: var(--ink); font: 400 17px/22px var(--font-sans); cursor: pointer; text-align: start; }
+.cn-menu-item:hover { background: var(--surface-control); }
+.cn-bsheet { box-sizing: border-box; background: var(--surface-sheet); color: var(--ink); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 8px var(--space-4) 24px; box-shadow: inset 0 0 0 1px var(--border); }
+.cn-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-muted); margin: 0 auto 12px; }
+.cn-bsheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.cn-bsheet-body { display: grid; gap: var(--space-2); }
+.cn-tip-wrap { position: relative; display: inline-flex; }
+.cn-tip { position: absolute; bottom: calc(100% + 8px); inset-inline-start: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--on-ink); padding: 6px 12px; border-radius: 14px; font: 400 13px/18px var(--font-sans); z-index: 5; pointer-events: none; }
+[dir="rtl"] .cn-tip { transform: translateX(50%); }
+.cn-skel { display: block; background: var(--surface-control); }
+
+
+:root { --page-ground: #000000; }
+* { box-sizing: border-box; }
+body { background: var(--page-ground); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 20px 56px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
+.mark { font: 600 22px/1 var(--font-sans); letter-spacing: -0.02em; margin: 0; }
+.lang { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface-sheet); border-radius: var(--radius-full); }
+.lang button { height: 36px; min-width: 64px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); cursor: pointer; padding-inline: 14px; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.lang button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 375px); gap: 64px; align-items: start; padding-block: 56px 24px; }
+.eyebrow { display: inline-flex; margin-bottom: 20px; }
+h1.head { margin: 0; font: 600 clamp(42px, 7vw, 76px)/1.02 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; max-width: 12ch; }
+.sub { margin: 24px 0 0; max-width: 46ch; font: 400 19px/28px var(--font-sans); color: var(--ink-muted); text-wrap: pretty; }
+.cta { margin-top: 32px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cta .cn-btn { height: 52px; padding-inline: 32px; }
+.note { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); max-width: 32ch; }
+.phone { position: relative; width: 100%; max-width: 375px; margin-inline: auto; background: var(--surface-sheet); border-radius: var(--radius-sheet); box-shadow: inset 0 0 0 1px var(--surface-control); overflow: hidden; padding-bottom: 28px; min-height: 780px; }
+.phone .body { padding: 0 16px; display: grid; gap: 8px; }
+.phone .gap { height: 24px; }
+.toast-slot { position: absolute; top: 84px; inset-inline: 16px; z-index: 6; }
+.section { padding-block: 64px 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 64px; align-items: start; }
+.section h2 { margin: 0; font: 600 32px/1.15 var(--font-sans); letter-spacing: -0.02em; text-wrap: balance; max-width: 14ch; }
+[dir="rtl"] h1.head, [dir="rtl"] .section h2, [dir="rtl"] .mark { letter-spacing: 0; }
+[dir="rtl"] h1.head { line-height: 1.2; }
+.foot { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--surface-control); color: var(--ink-muted); font: 400 13px/18px var(--font-sans); }
+@media (max-width: 900px) { .hero, .section { grid-template-columns: minmax(0, 1fr); gap: 40px; } .hero { padding-top: 32px; } .section { padding-top: 48px; } .phone { min-height: 0; } }
+
+</style>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+/* @ds-bundle: {"format":4,"namespace":"Chatnow","components":[{"name":"Button"},{"name":"IconButton"},{"name":"NavBar"},{"name":"SectionHeading"},{"name":"TextField"},{"name":"TextArea"},{"name":"SelectRow"},{"name":"ToggleRow"},{"name":"HelperText"},{"name":"SearchPreview"},{"name":"Toast"},{"name":"Dialog"},{"name":"Tabs"},{"name":"List"},{"name":"Avatar"},{"name":"Badge"},{"name":"Slider"},{"name":"SegmentedControl"},{"name":"EmptyState"},{"name":"SearchField"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"Stepper"},{"name":"ProgressBar"},{"name":"Menu"},{"name":"BottomSheet"},{"name":"Tooltip"},{"name":"Skeleton"}]} */
+(function () {
+  var R = window.React, h = R.createElement;
+  function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
+  var S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  var ICONS = {
+      "close": "M4 4l12 12M16 4L4 16",
+      "plus": "M10 3v14M3 10h14",
+      "check": "M4 10.5l4 4 8-9",
+      "share": "M10 13V3M6 7l4-4 4 4M4 11v5h12v-5",
+      "upload": "M10 14V4M6 8l4-4 4 4M4 17h12",
+      "more": "M4 10h.01M10 10h.01M16 10h.01",
+      "chevron": "M7 4l6 6-6 6",
+      "updown": "M4 8l5-5 5 5M4 14l5 5 5-5",
+      "info": "M10 9v5M10 6h.01",
+      "alert": "M10 5v6M10 14.5h.01",
+      "search": "M9 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM14 14l3.5 3.5",
+      "minus": "M3 10h14",
+      "arrow-left": "M16 10H4M9 5l-5 5 5 5",
+      "arrow-right": "M4 10h12M11 5l5 5-5 5",
+      "arrow-up": "M10 16V4M5 9l5-5 5 5",
+      "arrow-down": "M10 4v12M5 11l5 5 5-5",
+      "chevron-left": "M13 4l-6 6 6 6",
+      "chevron-down": "M4 7l6 6 6-6",
+      "chevron-up": "M4 13l6-6 6 6",
+      "home": "M3 9l7-6 7 6M5 8v9h10V8",
+      "settings": "M3 6h9M16 6h1M3 14h1M8 14h9M14 4v4M6 12v4",
+      "user": "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c0-3 2.7-5 6-5s6 2 6 5",
+      "bell": "M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8.5 18h3",
+      "trash": "M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11",
+      "edit": "M13 3l4 4L7 17H3v-4zM11 5l4 4",
+      "copy": "M7 7h9v10H7zM4 13V3h9",
+      "link": "M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1",
+      "lock": "M5 9h10v8H5zM7 9V6a3 3 0 0 1 6 0v3",
+      "eye": "M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6zM10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+      "calendar": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4",
+      "clock": "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 6v4l3 2",
+      "download": "M10 3v10M6 9l4 4 4-4M4 17h12",
+      "refresh": "M16 10a6 6 0 1 1-2-4.5M16 3v4h-4",
+      "filter": "M3 4h14l-5 7v5l-4-2v-3z",
+      "menu": "M3 5h14M3 10h14M3 15h14",
+      "star": "M10 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.3l5-.7z",
+      "heart": "M10 17S3 12.5 3 8a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 4.5-7 9-7 9z",
+      "help": "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.8M10 14.5h.01",
+      "globe": "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2.5 2.5 2.5 11.5 0 14M10 3c-2.5 2.5-2.5 11.5 0 14",
+      "image": "M3 4h14v12H3zM3 14l4-4 4 4 2-2 4 4M13 8h.01"
+  };
+  function Icon(p) {
+    var size = p.size || 20;
+    return h('svg', Object.assign({ width: size, height: size, viewBox: '0 0 20 20', 'aria-hidden': 'true', className: p.className, style: p.style }, S), h('path', { d: ICONS[p.name] }));
+  }
+
+  function Button(p) {
+    return h('button', { type: p.type || 'button', className: cx('cn-btn', p.variant === 'secondary' && 'cn-btn-secondary', p.className), disabled: p.disabled, onClick: p.onClick }, p.children);
+  }
+  function IconButton(p) {
+    return h('button', { type: 'button', className: cx('cn-icon-btn', p.className), 'aria-label': p.label || 'Close', onClick: p.onClick }, h(Icon, { name: p.icon || 'close' }));
+  }
+  function NavBar(p) {
+    return h('header', { className: cx('cn-nav', p.className) },
+      h(IconButton, { label: p.closeLabel || 'Close', onClick: p.onClose }),
+      h('h1', { className: 'cn-nav-title' }, p.title),
+      h(Button, { onClick: p.onSave }, p.saveLabel || 'Save'));
+  }
+  function SectionHeading(p) { return h('h2', { className: cx('cn-section', p.className) }, p.children); }
+  function HelperText(p) { return h('p', { className: cx('cn-helper', p.className) }, p.children); }
+
+  function TextField(p) {
+    var eid = (p.id || 'cn-field') + '-err';
+    return h(R.Fragment, null,
+      h('input', { id: p.id, className: cx('cn-field', p.error && 'is-error', p.className), type: p.type || 'text', value: p.value, placeholder: p.placeholder,
+        'aria-label': p.label || p.placeholder, 'aria-invalid': p.error ? 'true' : undefined, 'aria-describedby': p.error ? eid : undefined, onChange: p.onChange, disabled: p.disabled }),
+      p.error ? h('p', { id: eid, role: 'alert', className: 'cn-error' }, h(Icon, { name: 'alert', size: 16 }), p.error) : null);
+  }
+  function TextArea(p) {
+    return h('textarea', { id: p.id, className: cx('cn-field cn-textarea', p.className), value: p.value, placeholder: p.placeholder,
+      'aria-label': p.label || p.placeholder, onChange: p.onChange, disabled: p.disabled });
+  }
+  function SelectRow(p) {
+    return h('button', { type: 'button', className: cx('cn-row cn-select', p.className), onClick: p.onClick },
+      h('span', { className: 'cn-row-label' }, p.label),
+      h('span', { className: 'cn-select-value' }, p.value, h(Icon, { name: 'updown', size: 18 })));
+  }
+  function ToggleRow(p) {
+    return h('div', { className: cx('cn-row', p.className) },
+      h('span', { className: 'cn-row-label' }, p.label),
+      h('button', { type: 'button', role: 'switch', id: p.id, 'aria-checked': !!p.checked, 'aria-label': p.label,
+        className: cx('cn-switch', p.checked && 'is-on'), onClick: function () { if (p.onChange) p.onChange(!p.checked); } },
+        h('span', { className: 'cn-knob' })));
+  }
+  function SearchPreview(p) {
+    return h('div', { className: cx('cn-serp', p.className) },
+      h('div', { className: 'cn-serp-title' }, p.title || 'Project Title'),
+      h('div', { className: 'cn-serp-url' }, p.url || 'your-app.chatnow.xyz'),
+      h('div', { className: 'cn-serp-desc' }, p.description || 'Your project description will go here'));
+  }
+
+  var STATUS_ICON = { success: 'check', danger: 'alert', warning: 'alert', info: 'info' };
+  var STATUS_WORD = { success: 'Success', danger: 'Error', warning: 'Warning', info: 'Info' };
+  function Toast(p) {
+    var s = p.status || 'info';
+    return h('div', { role: s === 'danger' ? 'alert' : 'status', className: cx('cn-toast', p.className) },
+      h('span', { className: cx('cn-toast-icon', 's-' + s) }, h(Icon, { name: STATUS_ICON[s], size: 18 })),
+      h('div', { className: 'cn-toast-body' }, h('div', { className: 'cn-toast-title' }, p.title || STATUS_WORD[s]), p.children ? h('div', { className: 'cn-toast-text' }, p.children) : null),
+      p.onClose ? h(IconButton, { label: 'Dismiss', onClick: p.onClose, className: 'cn-icon-btn-sm' }) : null);
+  }
+  function useEscape(onClose) {
+    R.useEffect(function () {
+      if (!onClose) return;
+      function k(e) { if (e.key === 'Escape') onClose(); }
+      document.addEventListener('keydown', k);
+      return function () { document.removeEventListener('keydown', k); };
+    }, [onClose]);
+  }
+  function Dialog(p) {
+    var id = p.id || 'cn-dialog';
+    useEscape(p.onClose);
+    return h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id + '-t', className: cx('cn-dialog', p.className) },
+      h('h2', { id: id + '-t', className: 'cn-dialog-title' }, p.title),
+      h('div', { className: 'cn-dialog-text' }, p.children),
+      h('div', { className: 'cn-dialog-actions' },
+        p.secondaryLabel ? h(Button, { variant: 'secondary', onClick: p.onSecondary }, p.secondaryLabel) : null,
+        h(Button, { onClick: p.onPrimary }, p.primaryLabel || 'OK')));
+  }
+  function Tabs(p) {
+    return h('div', { role: 'tablist', className: cx('cn-tabs', p.className) }, p.tabs.map(function (t) {
+      return h('button', { key: t.id, type: 'button', role: 'tab', 'aria-selected': p.value === t.id, className: cx('cn-tab', p.value === t.id && 'is-sel'), onClick: function () { if (p.onChange) p.onChange(t.id); } }, t.label);
+    }));
+  }
+  function List(p) { return h('div', { role: 'list', className: cx('cn-list', p.className) }, p.children); }
+  function ListItem(p) {
+    var inner = [h('span', { key: 'l', className: 'cn-li-main' }, h('span', { className: 'cn-li-title' }, p.title), p.subtitle ? h('span', { className: 'cn-li-sub' }, p.subtitle) : null),
+      p.trailing ? h('span', { key: 't', className: 'cn-li-trail' }, p.trailing) : null, p.onClick ? h(Icon, { key: 'c', name: 'chevron', size: 18, className: 'cn-li-chev' }) : null];
+    return p.onClick ? h('button', { type: 'button', role: 'listitem', className: 'cn-li', onClick: p.onClick }, inner) : h('div', { role: 'listitem', className: 'cn-li' }, inner);
+  }
+  List.Item = ListItem;
+  function Avatar(p) {
+    var parts = String(p.name || '?').trim().split(/\s+/);
+    var ini = (parts[0][0] || '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '');
+    var s = p.size || 40;
+    return h('span', { className: cx('cn-avatar', p.className), role: 'img', 'aria-label': p.name, style: { width: s, height: s, fontSize: Math.round(s * 0.4) } }, p.src ? h('img', { src: p.src, alt: '' }) : ini.toUpperCase());
+  }
+  function Badge(p) {
+    return h('span', { className: cx('cn-badge', p.status ? 's-' + p.status : 's-neutral', p.className) }, p.children);
+  }
+  function Slider(p) {
+    var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max, v = p.value == null ? min : p.value;
+    return h('input', { id: p.id, type: 'range', className: cx('cn-slider', p.className), min: min, max: max, step: p.step || 1, value: v, 'aria-label': p.label,
+      style: { '--pct': ((v - min) / (max - min) * 100) + '%' }, onChange: p.onChange });
+  }
+  function SegmentedControl(p) {
+    return h('div', { role: 'radiogroup', className: cx('cn-seg', p.className) }, p.options.map(function (o) {
+      return h('button', { key: o.id, type: 'button', role: 'radio', 'aria-checked': p.value === o.id, className: cx('cn-seg-opt', p.value === o.id && 'is-sel'), onClick: function () { if (p.onChange) p.onChange(o.id); } }, o.label);
+    }));
+  }
+  function EmptyState(p) {
+    return h('div', { className: cx('cn-empty', p.className) }, h('h2', { className: 'cn-empty-title' }, p.title), p.description ? h('p', { className: 'cn-helper' }, p.description) : null, p.action || null);
+  }
+
+
+  function SearchField(p) {
+    return h('div', { className: cx('cn-row cn-search', p.className) },
+      h(Icon, { name: 'search', size: 20, className: 'cn-search-ico' }),
+      h('input', { id: p.id, className: 'cn-search-input', type: 'search', value: p.value, placeholder: p.placeholder || 'Search', 'aria-label': p.label || p.placeholder || 'Search', onChange: p.onChange }),
+      p.value && p.onClear ? h('button', { type: 'button', className: 'cn-search-clear', 'aria-label': 'Clear', onClick: p.onClear }, h(Icon, { name: 'close', size: 16 })) : null);
+  }
+  function Checkbox(p) {
+    return h('button', { type: 'button', role: 'checkbox', id: p.id, 'aria-checked': !!p.checked, className: cx('cn-check', p.className), onClick: function () { if (p.onChange) p.onChange(!p.checked); } },
+      h('span', { className: cx('cn-box', p.checked && 'is-on') }, p.checked ? h(Icon, { name: 'check', size: 16 }) : null),
+      h('span', { className: 'cn-check-label' }, p.label));
+  }
+  function RadioGroup(p) {
+    function key(e, i) {
+      var n = p.options.length, d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var j = (i + d + n) % n; if (p.onChange) p.onChange(p.options[j].id);
+      var sib = e.currentTarget.parentNode.children[j]; if (sib) sib.focus();
+    }
+    return h('div', { role: 'radiogroup', 'aria-label': p.label, className: cx('cn-radios', p.className) }, p.options.map(function (o, i) {
+      var on = p.value === o.id;
+      return h('button', { key: o.id, type: 'button', role: 'radio', 'aria-checked': on, tabIndex: on || (p.value == null && i === 0) ? 0 : -1,
+        className: 'cn-check', onKeyDown: function (e) { key(e, i); }, onClick: function () { if (p.onChange) p.onChange(o.id); } },
+        h('span', { className: cx('cn-circle', on && 'is-on') }, on ? h('span', { className: 'cn-dot' }) : null),
+        h('span', { className: 'cn-check-label' }, o.label));
+    }));
+  }
+  function Stepper(p) {
+    var min = p.min == null ? 0 : p.min, max = p.max == null ? 99 : p.max, v = p.value;
+    function set(n) { if (n >= min && n <= max && p.onChange) p.onChange(n); }
+    return h('div', { role: 'group', 'aria-label': p.label, className: cx('cn-row cn-stepper', p.className) },
+      h('span', { className: 'cn-row-label' }, p.label),
+      h('span', { className: 'cn-stepper-ctl' },
+        h(IconButton, { icon: 'minus', label: 'Decrease ' + p.label, onClick: function () { set(v - 1); }, className: 'cn-icon-btn-sm' }),
+        h('output', { className: 'cn-stepper-val', 'aria-live': 'polite' }, v),
+        h(IconButton, { icon: 'plus', label: 'Increase ' + p.label, onClick: function () { set(v + 1); }, className: 'cn-icon-btn-sm' })));
+  }
+  function ProgressBar(p) {
+    var v = Math.max(0, Math.min(100, p.value || 0));
+    return h('div', { className: cx('cn-progress-wrap', p.className) },
+      p.label ? h('div', { className: 'cn-progress-head' }, h('span', null, p.label), h('span', { className: 'cn-helper' }, Math.round(v) + '%')) : null,
+      h('div', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': v, 'aria-label': p.label || 'Progress', className: 'cn-progress' }, h('div', { className: 'cn-progress-fill', style: { width: v + '%' } })));
+  }
+  function Menu(p) {
+    var ref = R.useRef(null);
+    useEscape(p.onClose);
+    R.useEffect(function () { if (ref.current && p.autoFocus !== false) { var f = ref.current.querySelector('button'); if (f) f.focus(); } }, []);
+    function key(e) {
+      var items = Array.prototype.slice.call(ref.current.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    }
+    return h('div', { role: 'menu', ref: ref, 'aria-label': p.label, className: cx('cn-menu', p.className), onKeyDown: key }, p.items.map(function (it) {
+      return h('button', { key: it.id, type: 'button', role: 'menuitem', className: 'cn-menu-item', onClick: function () { if (p.onSelect) p.onSelect(it.id); } },
+        it.icon ? h(Icon, { name: it.icon, size: 20 }) : null, h('span', null, it.label));
+    }));
+  }
+  function BottomSheet(p) {
+    var id = p.id || 'cn-sheet-t';
+    useEscape(p.onClose);
+    return h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id, className: cx('cn-bsheet', p.className) },
+      h('div', { className: 'cn-grabber', 'aria-hidden': 'true' }),
+      h('div', { className: 'cn-bsheet-head' }, h('h2', { id: id, className: 'cn-section' }, p.title), p.onClose ? h(IconButton, { label: 'Close', onClick: p.onClose, className: 'cn-icon-btn-sm' }) : null),
+      h('div', { className: 'cn-bsheet-body' }, p.children));
+  }
+  function Tooltip(p) {
+    var s = R.useState(false), id = p.id || 'cn-tip';
+    return h('span', { className: 'cn-tip-wrap', onMouseEnter: function () { s[1](true); }, onMouseLeave: function () { s[1](false); }, onFocus: function () { s[1](true); }, onBlur: function () { s[1](false); },
+      onKeyDown: function (e) { if (e.key === 'Escape') s[1](false); } },
+      R.cloneElement(p.children, { 'aria-describedby': id }),
+      s[0] || p.open ? h('span', { role: 'tooltip', id: id, className: 'cn-tip' }, p.text) : null);
+  }
+  function Skeleton(p) {
+    return h('span', { 'aria-hidden': 'true', className: cx('cn-skel', p.className), style: { width: p.width || '100%', height: p.height || 16, borderRadius: p.radius == null ? 8 : p.radius } });
+  }
+
+  window.Chatnow = { Button: Button, IconButton: IconButton, NavBar: NavBar, SectionHeading: SectionHeading, TextField: TextField, TextArea: TextArea,
+    SelectRow: SelectRow, ToggleRow: ToggleRow, HelperText: HelperText, SearchPreview: SearchPreview, Toast: Toast, Dialog: Dialog, Tabs: Tabs,
+    List: List, ListItem: ListItem, Avatar: Avatar, Badge: Badge, Slider: Slider, SegmentedControl: SegmentedControl, EmptyState: EmptyState, Icon: Icon,
+    SearchField: SearchField, Checkbox: Checkbox, RadioGroup: RadioGroup, Stepper: Stepper, ProgressBar: ProgressBar, Menu: Menu, BottomSheet: BottomSheet, Tooltip: Tooltip, Skeleton: Skeleton };
+})();
+
+</script>
+<script>
+
+(function(){
+var C = window.Chatnow, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+var T = {
+ en: { eyebrow:'Early preview', h1:'Your project. Your address.', sub:'Name your project, describe it once, and see exactly how it will look in search and when it is shared. Your address is your-app.chatnow.xyz.', cta:'Try the preview', note:'Not launched yet. Nothing you type here is saved.',
+  navTitle:'Project Settings', save:'Save', close:'Close', general:'General', titlePH:'Project Title', langLabel:'Project Language', descPH:'Project Description', descHelp:'The information you add here will be used for SEO and social sharing.', rtlLabel:'Right-to-left layout', rtlHelp:'Changes the layout for RTL languages like Arabic', searchTitle:'Search Preview', searchHelp:'This is how your project will appear in search results.', err:'Enter a project title.', saved:'Saved', savedText:'Your changes are live in this preview.', projTitleDefault:'Project Title', projDescDefault:'Your project description will go here',
+  h2:'What the preview shows', f:[['Search-ready','Title, description and address update the result as you type.','Live'],['Arabic and right-to-left','One switch mirrors the whole layout.','Live'],['Your own address','Every project gets a your-app.chatnow.xyz address.','Concept']],
+  foot:'Interactive preview of an unreleased product. Nothing here is saved or sent.', phoneLabel:'Interactive preview of the Project Settings screen' },
+ ar: { eyebrow:'نسخة تجريبية مبكرة', h1:'مشروعك. عنوانك.', sub:'سمِّ مشروعك، وصفه مرة واحدة، وشاهد كيف سيظهر في البحث وعند المشاركة. عنوانك هو your-app.chatnow.xyz', cta:'جرّب المعاينة', note:'لم يُطلق بعد. لا يُحفظ أي شيء تكتبه هنا.',
+  navTitle:'إعدادات المشروع', save:'حفظ', close:'إغلاق', general:'عام', titlePH:'عنوان المشروع', langLabel:'لغة المشروع', descPH:'وصف المشروع', descHelp:'تُستخدم المعلومات هنا لمحركات البحث والمشاركة الاجتماعية.', rtlLabel:'تخطيط من اليمين إلى اليسار', rtlHelp:'يغيّر التخطيط للغات التي تُكتب من اليمين مثل العربية', searchTitle:'معاينة البحث', searchHelp:'هكذا سيظهر مشروعك في نتائج البحث.', err:'أدخل عنوان المشروع.', saved:'تم الحفظ', savedText:'تغييراتك ظاهرة في هذه المعاينة.', projTitleDefault:'عنوان المشروع', projDescDefault:'سيظهر وصف مشروعك هنا',
+  h2:'ما تعرضه المعاينة', f:[['جاهز للبحث','العنوان والوصف والعنوان الإلكتروني تتحدث أثناء الكتابة.','مباشر'],['العربية ومن اليمين إلى اليسار','مفتاح واحد يعكس التخطيط كله.','مباشر'],['عنوانك الخاص','لكل مشروع عنوان بصيغة your-app.chatnow.xyz','فكرة']],
+  foot:'معاينة تفاعلية لمنتج لم يُطلق. لا يُحفظ شيء ولا يُرسل.', phoneLabel:'معاينة تفاعلية لشاشة إعدادات المشروع' }
+};
+var LANGS = { en:'English', ar:'العربية' };
+function slugify(s) { return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30); }
+
+function App() {
+  var L = useState('en'), lang = L[0], setLang = L[1], t = T[lang];
+  var ti = useState(''), title = ti[0], setTitle = ti[1];
+  var de = useState(''), desc = de[0], setDesc = de[1];
+  var pl = useState('en'), projLang = pl[0], setProjLang = pl[1];
+  var rt = useState(false), rtl = rt[0], setRtl = rt[1];
+  var mn = useState(false), menu = mn[0], setMenu = mn[1];
+  var er = useState(false), showErr = er[0], setShowErr = er[1];
+  var ts = useState(false), toast = ts[0], setToast = ts[1];
+  var demo = useRef(null), timer = useRef(null);
+
+  useEffect(function () { document.documentElement.lang = lang; }, [lang]);
+  function pickLang(l) { setLang(l); setRtl(l === 'ar'); setProjLang(l); setMenu(false); }
+  function reset() { setTitle(''); setDesc(''); setShowErr(false); setToast(false); setMenu(false); }
+  function save() {
+    setShowErr(true);
+    if (!title.trim()) { var el = document.getElementById('pj-title'); if (el) el.focus(); return; }
+    setToast(true); clearTimeout(timer.current); timer.current = setTimeout(function () { setToast(false); }, 3000);
+  }
+  function goDemo() {
+    var el = demo.current; if (!el) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    var f = document.getElementById('pj-title'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, calm ? 0 : 500);
+  }
+  var slug = slugify(title) || 'your-app';
+  var error = showErr && !title.trim() ? t.err : undefined;
+
+  return h('div', { dir: lang === 'ar' ? 'rtl' : 'ltr', className: 'wrap' },
+    h('header', { className: 'top' },
+      h('p', { className: 'mark' }, 'Chatnow'),
+      h('div', { className: 'lang', role: 'group', 'aria-label': 'Language' },
+        ['en', 'ar'].map(function (l) { return h('button', { key: l, type: 'button', 'aria-pressed': lang === l, onClick: function () { pickLang(l); } }, LANGS[l]); }))),
+    h('section', { className: 'hero' },
+      h('div', null,
+        h('div', { className: 'eyebrow' }, h(C.Badge, null, t.eyebrow)),
+        h('h1', { className: 'head' }, t.h1),
+        h('p', { className: 'sub' }, t.sub),
+        h('div', { className: 'cta' }, h(C.Button, { onClick: goDemo }, t.cta), h('span', { className: 'note' }, t.note))),
+      h('div', { ref: demo, className: 'phone cn-sheet', dir: rtl ? 'rtl' : 'ltr', role: 'group', 'aria-label': t.phoneLabel },
+        toast ? h('div', { className: 'toast-slot' }, h(C.Toast, { status: 'success', title: t.saved, children: t.savedText })) : null,
+        h(C.NavBar, { title: t.navTitle, saveLabel: t.save, closeLabel: t.close, onClose: reset, onSave: save }),
+        h('div', { className: 'body' },
+          h(C.SectionHeading, null, t.general),
+          h(C.TextField, { id: 'pj-title', placeholder: t.titlePH, value: title, error: error, onChange: function (e) { setTitle(e.target.value); } }),
+          h(C.SelectRow, { label: t.langLabel, value: LANGS[projLang], onClick: function () { setMenu(!menu); } }),
+          menu ? h(C.Menu, { label: t.langLabel, items: [{ id: 'en', label: LANGS.en }, { id: 'ar', label: LANGS.ar }], onSelect: function (id) { setProjLang(id); setMenu(false); }, onClose: function () { setMenu(false); } }) : null,
+          h(C.TextArea, { id: 'pj-desc', placeholder: t.descPH, value: desc, onChange: function (e) { setDesc(e.target.value); } }),
+          h(C.HelperText, null, t.descHelp),
+          h(C.ToggleRow, { label: t.rtlLabel, checked: rtl, onChange: setRtl }),
+          h(C.HelperText, null, t.rtlHelp),
+          h('div', { className: 'gap' }),
+          h(C.SectionHeading, null, t.searchTitle),
+          h(C.SearchPreview, { title: title.trim() || t.projTitleDefault, url: slug + '.chatnow.xyz', description: desc.trim() || t.projDescDefault }),
+          h(C.HelperText, null, t.searchHelp)))),
+    h('section', { className: 'section' },
+      h('h2', null, t.h2),
+      h(C.List, null, t.f.map(function (f) { return h(C.ListItem, { key: f[0], title: f[0], subtitle: f[1], trailing: h(C.Badge, null, f[2]) }); }))),
+    h('footer', { className: 'foot' }, t.foot));
+}
+ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+})();
+
+</script>

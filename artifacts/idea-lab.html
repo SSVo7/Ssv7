@@ -1,0 +1,395 @@
+<title>مختبر الأفكار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root {
+    --bg: #0f1012; --card: #17191c; --edge: rgba(255,255,255,0.09); --ink: #f2f4f5; --muted: #a3a9ae;
+    --accent: #8fdcff; --on-accent: #04131b; --amber: #ffcf66; --ok: #9fe3bd; --danger: #ff9b85;
+    --radius: 18px;
+    --font: -apple-system, "SF Arabic", "SF Pro Text", "Geeza Pro", "Noto Naskh Arabic", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  [hidden] { display: none !important; }
+  body { font-size: 17px; line-height: 1.55; -webkit-text-size-adjust: 100%;
+    padding: calc(env(safe-area-inset-top,0px) + 16px) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px, env(safe-area-inset-left,0px)); }
+  .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 700; }
+  h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .note { margin: 0; font-size: 13px; color: var(--muted); }
+  .seg { display: flex; padding: 4px; gap: 4px; background: var(--card); border: 1px solid var(--edge); border-radius: 999px; }
+  .seg button { flex: 1; min-height: 44px; padding-inline: 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .seg button[aria-selected="true"] { background: var(--ink); color: #0f1012; font-weight: 700; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+  .banner { border: 1px solid rgba(255,207,102,0.5); background: rgba(255,207,102,0.1); color: var(--amber); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  .banner b { color: #ffe3a0; }
+  label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: rgba(0,0,0,0.35); border: 1px solid var(--edge); border-radius: 14px; padding: 11px 12px; min-height: 46px; }
+  input[type="range"] { padding: 0; min-height: 36px; accent-color: #8fdcff; }
+  textarea { resize: vertical; min-height: 110px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn { min-height: 46px; padding-inline: 18px; border-radius: 999px; border: 1px solid var(--edge); background: rgba(255,255,255,0.08); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .btn:active { transform: scale(0.99); }
+  canvas { width: 100%; display: block; border-radius: 14px; background: #0a0b0c; border: 1px solid var(--edge); }
+  .pair { display: grid; gap: 10px; }
+  .pair img, .pair canvas { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--edge); background: #0a0b0c; display: block; }
+  .sec { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,0.28); }
+  .sec ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 15px; }
+  .res { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,0.3); font-size: 15px; }
+  .res .big { font-size: 20px; font-weight: 800; }
+  .res .big.shock { color: var(--amber); } .res .big.noshock { color: var(--ok); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .kv b { color: var(--ink); font-weight: 600; direction: ltr; unicode-bidi: isolate; text-align: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--edge); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td:first-child, th:first-child { text-align: start; }
+  .tablewrap { overflow-x: auto; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .chip { display: inline-flex; align-items: center; height: 24px; padding-inline: 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.12); }
+  .miss { color: var(--danger); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <h1>مختبر الأفكار</h1>
+  <div class="seg" role="tablist">
+    <button type="button" role="tab" id="tab-spec" aria-selected="true">المواصفات</button>
+    <button type="button" role="tab" id="tab-ecg" aria-selected="false">إيقاع القلب</button>
+    <button type="button" role="tab" id="tab-img" aria-selected="false">الصور الليلية</button>
+  </div>
+
+  <!-- ================= SPEC ================= -->
+  <section id="pane-spec" class="wrap" style="gap:14px">
+    <p class="note">كل ما ذكرته لي في هذه المحادثة فقط. ما أقدر أرى محادثاتك في خدمات أخرى. الصق ما تريد إضافته في الخانة الأخيرة، وانسخ الوثيقة كاملة لأي أداة.</p>
+    <div id="spec-sections" class="wrap" style="gap:12px"></div>
+    <div class="card">
+      <h2>أضف إلى الوثيقة</h2>
+      <label>الصق أفكارك أو نصوصك هنا<textarea id="spec-extra" placeholder="خوارزميات الكاميرا، الرؤية الليلية، الفلاش، برنامج المختبر، الدول، الاستراتيجيات..."></textarea></label>
+      <div class="row"><button class="btn primary" type="button" id="spec-copy">نسخ الوثيقة كاملة</button><button class="btn" type="button" id="spec-clear">مسح ما أضفته</button></div>
+      <p class="note" id="spec-note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ================= ECG ================= -->
+  <section id="pane-ecg" class="wrap" style="gap:14px" hidden>
+    <div class="banner"><b>محاكاة تعليمية فقط.</b> الإشارات هنا <b>اصطناعية</b> من مولّد كتبته أنا، والتصنيف قواعد بسيطة مكشوفة. هذه ليست جهازاً طبياً ولا تصلح لقرار على مريض. الأرقام تنطبق على هذه الإشارات الاصطناعية، وأداء الأجهزة الحقيقية على تسجيلات حقيقية (حركة، ضغطات إنعاش، ضجيج) يختلف كثيراً، ويحتاج تحققاً سريرياً واعتماد جهة تنظيمية.</div>
+    <div class="card">
+      <h2>ولّد إشارة وصنّفها</h2>
+      <label>الإيقاع<select id="e-type">
+        <option value="nsr">إيقاع جيبي طبيعي</option>
+        <option value="st">تسرع جيبي</option>
+        <option value="af">رجفان أذيني</option>
+        <option value="asys">خط مسطح (asystole)</option>
+        <option value="vt">تسرع بطيني (VT)</option>
+        <option value="vf">رجفان بطيني (VF)</option>
+      </select></label>
+      <label>مستوى الضجيج: <span id="e-noise-v">0.03</span> (نسبة إلى سعة موجة R = ١)<input id="e-noise" type="range" min="0" max="0.5" step="0.01" value="0.03"></label>
+      <div class="row"><button class="btn primary" type="button" id="e-gen">ولّد وصنّف</button><button class="btn" type="button" id="e-eval">قيّم ٢٠٠ عينة لكل إيقاع</button><button class="btn" type="button" id="e-sweep">قارن مستويات الضجيج</button></div>
+      <canvas id="e-canvas" height="170" aria-label="الإشارة المولّدة لمدة ٨ ثوان"></canvas>
+      <div id="e-result" class="res" hidden aria-live="polite"></div>
+    </div>
+    <div class="card" id="e-eval-card" hidden>
+      <h2 id="e-eval-title">نتيجة التقييم</h2>
+      <div class="tablewrap" id="e-eval-table"></div>
+      <p class="note" id="e-eval-note"></p>
+    </div>
+  </section>
+
+  <!-- ================= IMAGE ================= -->
+  <section id="pane-img" class="wrap" style="gap:14px" hidden>
+    <div class="banner"><b>تحسين برمجي للصور المظلمة، وليس رؤية ليلية حقيقية.</b> الرؤية الليلية الفعلية تحتاج مستشعراً أو إضاءة تحت حمراء. هنا أرفع الإضاءة وأخفف الضجيج في صورة موجودة، ولا أستعيد تفاصيل لم تلتقطها الكاميرا. الصورة تُعالج داخل متصفحك ولا تُرفع لأي خادم. الكاميرا والفلاش لا يعملان داخل هذه الصفحة، فاختر صورة من جوالك.</div>
+    <div class="card">
+      <h2>الصورة</h2>
+      <label>اختر صورة<input id="i-file" type="file" accept="image/*"></label>
+      <div class="row"><button class="btn" type="button" id="i-demo">أو استخدم صورة اختبار مظلمة</button></div>
+      <label>التضخيم: <span id="i-gain-v">4.0</span><input id="i-gain" type="range" min="1" max="10" step="0.5" value="4"></label>
+      <label>جاما (أقل = أفتح الظلال): <span id="i-gamma-v">0.70</span><input id="i-gamma" type="range" min="0.4" max="1.2" step="0.05" value="0.7"></label>
+      <label>تخفيف الضجيج (مرات): <span id="i-den-v">1</span><input id="i-den" type="range" min="0" max="3" step="1" value="1"></label>
+      <label>تباين موضعي: <span id="i-eq-v">0.50</span><input id="i-eq" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+    </div>
+    <div class="card" id="i-out" hidden>
+      <div class="pair"><h3>قبل</h3><canvas id="i-before"></canvas><h3>بعد</h3><img id="i-after" alt="الصورة بعد التحسين"></div>
+      <div class="kv"><span>متوسط السطوع قبل</span><b id="i-m0">-</b><span>متوسط السطوع بعد</span><b id="i-m1">-</b><span>بكسلات مقصوصة (ساطعة)</span><b id="i-clip">-</b></div>
+      <p class="note">لحفظ الصورة: اضغط عليها مطولاً.</p>
+    </div>
+    <canvas id="i-work" hidden></canvas>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ====================== SPEC ======================
+  var SPEC = [
+    ['الرؤية', ['منصة عربية من اليمين إلى اليسار للجوال بزر واحد «افعلها»، ومساعد اسمه «ساعد» يتكيّف محلياً مع استخدامك (عدّاد على الجهاز بلا إرسال بيانات).', 'نظام تصميم داكن اسمه Chatnow، مأخوذ من شاشة Project Settings التي أرسلتها.', 'التطور مع كل أمر ومحادثة وإحصائية، وصولاً إلى حل نهائي بزر واحد.']],
+    ['ما بُني فعلاً', ['نظام التصميم: ٢٨ مكوّناً، ٤٠ أيقونة، ثلاثة ثيمات (داكن، فاتح، تباين عالٍ) ودعم RTL.', 'تيزر وويب اب لمشروع Chatnow بالعربي والإنجليزي.', 'SS.707 CORTEX: PWA عربي، موجّه تكلفة، خادم Cloudflare Worker (لم يُجرَّب بمفتاح حقيقي)، وسجل عمليات مختوم ببصمة SHA-256.', 'مولّد خطابات بزر واحد (تمويل، تقديم، مطالبة، تفويض) مع لوحة مهام.', 'لوحة تجريبية لمبيعات الباقات التدريبية.', 'تطبيق Expo بخمسة تطبيقات صغيرة × سبع أدوات، لم يُثبَّت ولم يُجرَّب.', 'ملف MANUS.md في الريبو ليقرأه أي وكيل برمجة، وPull Request رقم ١.']],
+    ['الدول والأسواق', ['السعودية: الريال، نظام حماية البيانات الشخصية (PDPL)، والجهة التنظيمية للأجهزة الطبية (هيئة الغذاء والدواء). البيانات الصحية حساسة ولا تدخل النسخ التجريبية.', 'استخدام مبادئ من دول أخرى لا صفات شعوب: ألمانيا للدقة والجودة الهندسية، الصين والهند لسرعة التنفيذ وكفاءة التكلفة، أمريكا لوضوح الرسالة التسويقية بلا مبالغة.', 'ذكرت البحرين والمملكة المتحدة في سياق طلبات رفضتها (انظر «المرفوض»).']],
+    ['الأعمال والأرقام', ['باقة تدريبية وتأهيلية: ١٥٬٠٠٠ ريال لستة أفراد، و٦٠ ريالاً لكل فرد إضافي، وخدمات مصغّرة من ٥٠٠ ريال، بهدف دخل شهري بين ٥٠٠ و٣٠٬٠٠٠.', 'تمويل مطلوب: ٢٠٠٬٠٠٠ (نوعه والجهة غير محددين). لا أحد يضمن الموافقة.', 'سقف ميزانية تقنية ٥٠٬٠٠٠ ثم ٧٠٬٠٠٠ ريال؛ التقدير الواقعي لسنة أولى بين ٤ و٦ آلاف ريال.']],
+    ['الأجهزة والشبكة', ['iPhone 14 Pro Max، iPad Pro 2024، Galaxy A23، وMac.', 'إنترنت مزدوج: Starlink مع 5G وتحويل تلقائي، وعزل شبكات VLAN، ومحطة عمل بخمس إلى سبع شاشات.', 'تخزين NAS بنظام RAID وUPS وقاعدة 3-2-1 للنسخ الاحتياطي.']],
+    ['المحركات والخدمات', ['سبعة محركات: ChatGPT، Manus Pro (أولوية التنفيذ لأسبوعين)، Perplexity (البحث والتحقق)، Higgsfield/Runway (التصوير)، Canva/Slides (العروض)، Taskade (التنظيم)، SS VO7 Lawyer (حماية قانونية: لا تغني عن محامٍ مرخص).', 'الاشتراكات: الخطة المجانية أولاً، ثم الدفع السنوي (توفير نحو ١٧٪). لا حسابات مشتركة ولا تلاعب بالمنطقة.', 'عدم إهدار الرصيد: خطة وتقدير كلفة قبل التنفيذ، مهمة واحدة كل مرة.']],
+    ['الجانب الطبي (مبادرة الأجهزة الطبية IPC)', ['المطلوب منك: خوارزميات كاميرا، رؤية ليلية، فلاش، وتصنيف إيقاع (shockable/non-shockable) مرتبط بمريض، وبرنامج يقرأ المختبر بالأنماط.', 'ما وجدته: لا ملفات لهذه الأشياء في الريبو أو في هذه المحادثة. إن كانت من أداة أخرى فأرسلها.', 'ما أُنشئ هنا: محاكاة تعليمية لتصنيف الإيقاع على إشارات اصطناعية، وتحسين برمجي للصور المظلمة (التبويبان التاليان). لا استخدام سريري.', 'لا دقة ١٠٠٪: ما يُعتمد سريرياً يحتاج تحققاً على بيانات حقيقية وموافقة جهة تنظيمية.']],
+    ['المرفوض (لن يُبنى)', ['غسيل الأموال، وتوليد أرقام ضريبية أو هويات، واستغلال الثغرات، وتجاوز الرقابة أو القيود المصرفية.', 'تجاوز حدود الاستخدام أو التسعير بحسابات مشتركة أو بتغيير المنطقة.', 'أي ادعاء بدقة ١٠٠٪ أو استخدام على مريض حقيقي بلا اعتماد.']],
+    ['المفقود لإكمال الصورة', ['ملف المطالبات (لم يصل).', 'برنامج المختبر وخوارزميات الكاميرا الأصلية.', 'نوع الـ٢٠٠٬٠٠٠ والجهة وشروطها.', 'اسم الجهة المخاطَبة في الخطابات.']]
+  ];
+  var KEY = 'svo7.lab.v1';
+  function loadExtra() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function saveExtra(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  (function renderSpec() {
+    var box = $('spec-sections');
+    SPEC.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'sec';
+      var h = document.createElement('h2'); h.textContent = s[0];
+      var ul = document.createElement('ul');
+      s[1].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.append(li); });
+      d.append(h, ul); box.append(d);
+    });
+    $('spec-extra').value = loadExtra();
+  })();
+  $('spec-extra').addEventListener('input', function () { saveExtra($('spec-extra').value); });
+  function specText() {
+    var out = ['وثيقة مواصفات المشروع (SS.707 CORTEX / SVo.7)', ''];
+    SPEC.forEach(function (s) { out.push('## ' + s[0]); s[1].forEach(function (t) { out.push('- ' + t); }); out.push(''); });
+    var ex = $('spec-extra').value.trim(); if (ex) { out.push('## إضافات المالك'); out.push(ex); }
+    return out.join('\n');
+  }
+  $('spec-copy').addEventListener('click', function () {
+    var text = specText(), note = $('spec-note');
+    function fb() { var ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true; note.replaceChildren(document.createTextNode('حدد النص وانسخه:'), ta); ta.select(); }
+    try { navigator.clipboard.writeText(text).then(function () { note.textContent = 'تم النسخ.'; }, fb); } catch (e) { fb(); }
+  });
+  $('spec-clear').addEventListener('click', function () { $('spec-extra').value = ''; saveExtra(''); $('spec-note').textContent = 'مُسح.'; });
+
+  // ====================== ECG SIMULATION ======================
+  var FS = 256, N = 2048; // 8 s window
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function bump(t, mu, s, a) { var d = (t - mu) / s; return a * Math.exp(-0.5 * d * d); }
+
+  function beats(r, rate, irreg, pwave) {
+    var x = new Float64Array(N), t = r() * 0.4, rr = 60 / rate;
+    while (t < N / FS + 1) {
+      var i0 = Math.max(0, Math.floor((t - 0.4) * FS)), i1 = Math.min(N - 1, Math.ceil((t + 0.6) * FS));
+      for (var i = i0; i <= i1; i++) {
+        var tt = i / FS - t;
+        x[i] += (pwave ? bump(tt, -0.2, 0.025, 0.15) : 0) + bump(tt, -0.04, 0.01, -0.1) + bump(tt, 0, 0.012, 1) + bump(tt, 0.04, 0.012, -0.2) + bump(tt, 0.28, 0.045, 0.3);
+      }
+      t += Math.max(rr * 0.4, rr * (1 + irreg * gauss(r)));
+    }
+    return x;
+  }
+  function generate(type, noise, seed) {
+    var r = rng(seed), x, i;
+    if (type === 'nsr') x = beats(r, 60 + r() * 35, 0.03, true);
+    else if (type === 'st') x = beats(r, 110 + r() * 40, 0.02, true);
+    else if (type === 'af') {
+      x = beats(r, 80 + r() * 60, 0.2, false); var ph = r() * 6.28;
+      for (i = 0; i < N; i++) x[i] += 0.05 * Math.sin(2 * Math.PI * 6 * i / FS + ph);
+    } else if (type === 'asys') x = new Float64Array(N);
+    else if (type === 'vt') {
+      x = new Float64Array(N); var f = 2.8 + r() * 0.9, p1 = r() * 6.28, p2 = r() * 6.28;
+      for (i = 0; i < N; i++) { var tt = i / FS; x[i] = (Math.sin(2 * Math.PI * f * tt + p1) + 0.3 * Math.sin(4 * Math.PI * f * tt + p2)) * (1 + 0.05 * Math.sin(2 * Math.PI * 0.4 * tt)); }
+    } else { // vf
+      x = new Float64Array(N); var K = 5, fk = [], pk = [], ak = [], ps = r() * 6.28, mx = 0;
+      for (var k = 0; k < K; k++) { fk.push(3 + r() * 4); pk.push(r() * 6.28); ak.push(0.4 + r() * 0.6); }
+      for (i = 0; i < N; i++) {
+        var t2 = i / FS, s = 0; for (k = 0; k < K; k++) s += ak[k] * Math.sin(2 * Math.PI * (fk[k] * t2 + 0.4 * Math.sin(2 * Math.PI * 0.3 * t2 + ps)) + pk[k]);
+        x[i] = s * (0.7 + 0.3 * Math.sin(2 * Math.PI * 0.5 * t2 + pk[0]));
+      }
+      for (i = 0; i < N; i++) mx = Math.max(mx, Math.abs(x[i])); var amp = 0.6 + r() * 0.4;
+      for (i = 0; i < N; i++) x[i] = x[i] / mx * amp * 1.1;
+    }
+    var bw = r() * 6.28;
+    for (i = 0; i < N; i++) x[i] += 0.05 * Math.sin(2 * Math.PI * 0.3 * i / FS + bw) + noise * gauss(r);
+    return x;
+  }
+
+  function movavg(x, w) {
+    var n = x.length, pre = new Float64Array(n + 1), out = new Float64Array(n), h = w >> 1, i;
+    for (i = 0; i < n; i++) pre[i + 1] = pre[i] + x[i];
+    for (i = 0; i < n; i++) { var a = Math.max(0, i - h), b = Math.min(n - 1, i + h); out[i] = (pre[b + 1] - pre[a]) / (b - a + 1); }
+    return out;
+  }
+  function pct(arr, p) { var s = Array.prototype.slice.call(arr).sort(function (a, b) { return a - b; }); return s[Math.min(s.length - 1, Math.max(0, Math.floor(p * (s.length - 1))))]; }
+
+  // Transparent rule-based classifier (educational). Thresholds were set by looking at feature
+  // distributions of the synthetic generator (calibration seeds 100+13k); evaluation uses other seeds.
+  // That makes reported accuracy optimistic: it has never seen a real recording.
+  function classify(x) {
+    var base = movavg(x, FS), d = new Float64Array(N), i;
+    for (i = 0; i < N; i++) d[i] = x[i] - base[i];
+    var amp = pct(d, 0.99) - pct(d, 0.01);
+    var s = movavg(d, 7), top = pct(s, 0.99), thr = 0.5 * top, peaks = [], refr = 31;
+    if (amp >= 0.25 && top > 0) {
+      for (i = 1; i < N - 1; i++) {
+        if (s[i] > thr && s[i] > s[i - 1] && s[i] >= s[i + 1]) {
+          if (peaks.length && i - peaks[peaks.length - 1] < refr) { if (s[i] > s[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = i; } else peaks.push(i);
+        }
+      }
+    }
+    var rate = 0, cv = 0, duty = 0;
+    if (peaks.length >= 3) {
+      var iv = [], m = 0, v = 0; for (i = 1; i < peaks.length; i++) iv.push((peaks[i] - peaks[i - 1]) / FS);
+      iv.forEach(function (q) { m += q; }); m /= iv.length; iv.forEach(function (q) { v += (q - m) * (q - m); }); v /= iv.length;
+      rate = 60 / m; cv = Math.sqrt(v) / m;
+      var above = 0; for (i = 0; i < N; i++) if (s[i] > thr) above++; duty = above / N;
+    }
+    var label = 'non', reason;
+    if (amp < 0.25) reason = 'سعة منخفضة جداً (يشبه الخط المسطح)';
+    else if (peaks.length < 3) reason = 'لا نبضات منتظمة كافية';
+    else if (rate >= 150 && duty >= 0.18 && cv < 0.2) { label = 'shock'; reason = 'سريع ومنتظم وعريض (يشبه VT)'; }
+    else if (duty >= 0.085 && cv >= 0.3) { label = 'shock'; reason = 'نشاط مستمر غير منتظم بلا مركّبات مميزة (يشبه VF)'; }
+    else reason = 'مركّبات ضيقة أو نشاط منتظم أو معدل منخفض';
+    return { label: label, reason: reason, amp: amp, rate: rate, cv: cv, duty: duty, peaks: peaks.length };
+  }
+  var TYPES = ['nsr', 'st', 'af', 'asys', 'vt', 'vf'], SHOCKABLE = { vt: 1, vf: 1 };
+  var NAMES = { nsr: 'جيبي طبيعي', st: 'تسرع جيبي', af: 'رجفان أذيني', asys: 'خط مسطح', vt: 'VT', vf: 'VF' };
+  function evaluate(noise, n, seed) {
+    var per = {}, tp = 0, fn = 0, tn = 0, fp = 0;
+    TYPES.forEach(function (ty) {
+      var ok = 0;
+      for (var k = 0; k < n; k++) {
+        var c = classify(generate(ty, noise, seed + k * 7919 + TYPES.indexOf(ty) * 104729));
+        var predShock = c.label === 'shock', isShock = !!SHOCKABLE[ty];
+        if (predShock === isShock) ok++;
+        if (isShock) { if (predShock) tp++; else fn++; } else { if (predShock) fp++; else tn++; }
+      }
+      per[ty] = ok / n;
+    });
+    return { per: per, sens: tp / (tp + fn), spec: tn / (tn + fp), tp: tp, fn: fn, tn: tn, fp: fp };
+  }
+
+  function drawSignal(x) {
+    var cv = $('e-canvas'), dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 320, h = 170;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var c = cv.getContext('2d'); c.scale(dpr, dpr); c.fillStyle = '#0a0b0c'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(255,255,255,0.07)'; c.lineWidth = 1;
+    for (var gx = 0; gx <= 8; gx++) { c.beginPath(); c.moveTo(gx * w / 8, 0); c.lineTo(gx * w / 8, h); c.stroke(); }
+    c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
+    var mx = 1.4; c.strokeStyle = '#8fdcff'; c.lineWidth = 1.6; c.beginPath();
+    for (var i = 0; i < N; i++) { var px = i / (N - 1) * w, py = h / 2 - Math.max(-mx, Math.min(mx, x[i])) / mx * (h / 2 - 8); if (i) c.lineTo(px, py); else c.moveTo(px, py); }
+    c.stroke();
+  }
+  var seedCounter = 1000;
+  function showResult(ty, noise) {
+    var x = generate(ty, noise, seedCounter++), c = classify(x); drawSignal(x);
+    var box = $('e-result'); box.hidden = false; box.replaceChildren();
+    var truth = SHOCKABLE[ty] ? 'قابل للصدمة' : 'غير قابل للصدمة', ok = (c.label === 'shock') === !!SHOCKABLE[ty];
+    var big = document.createElement('div'); big.className = 'big ' + (c.label === 'shock' ? 'shock' : 'noshock'); big.textContent = 'تصنيف المحاكاة: ' + (c.label === 'shock' ? 'قابل للصدمة (shockable)' : 'غير قابل (non-shockable)');
+    var why = document.createElement('div'); why.textContent = 'السبب: ' + c.reason;
+    var tr = document.createElement('div'); tr.className = ok ? '' : 'miss'; tr.textContent = 'الحقيقة في المحاكاة: ' + NAMES[ty] + ' (' + truth + ') — ' + (ok ? 'التصنيف صحيح' : 'التصنيف خاطئ');
+    var kv = document.createElement('div'); kv.className = 'kv';
+    [['السعة', c.amp.toFixed(2)], ['المعدل (نبضة/د)', c.rate ? c.rate.toFixed(0) : '-'], ['عدم الانتظام (CV)', c.rate ? c.cv.toFixed(2) : '-'], ['عرض المركّب (duty)', c.rate ? c.duty.toFixed(2) : '-'], ['عدد القمم', String(c.peaks)]].forEach(function (p) { var a = document.createElement('span'); a.textContent = p[0]; var b = document.createElement('b'); b.textContent = p[1]; kv.append(a, b); });
+    box.append(big, why, tr, kv);
+  }
+  function fmtP(v) { return (v * 100).toFixed(1) + '٪'; }
+  function table(rows, head) {
+    var t = document.createElement('table'), th = document.createElement('thead'), tr = document.createElement('tr');
+    head.forEach(function (h) { var c = document.createElement('th'); c.textContent = h; tr.append(c); }); th.append(tr); t.append(th);
+    var tb = document.createElement('tbody'); rows.forEach(function (r) { var q = document.createElement('tr'); r.forEach(function (v) { var c = document.createElement('td'); c.textContent = v; q.append(c); }); tb.append(q); }); t.append(tb); return t;
+  }
+  function showEval() {
+    var noise = parseFloat($('e-noise').value), e = evaluate(noise, 200, 42);
+    $('e-eval-card').hidden = false; $('e-eval-title').textContent = 'تقييم ٢٠٠ عينة لكل إيقاع — ضجيج ' + noise.toFixed(2);
+    var rows = TYPES.map(function (ty) { return [NAMES[ty] + (SHOCKABLE[ty] ? ' (قابل)' : ''), fmtP(e.per[ty])]; });
+    rows.push(['الحساسية (قابل للصدمة)', fmtP(e.sens)]); rows.push(['النوعية (غير قابل)', fmtP(e.spec)]);
+    $('e-eval-table').replaceChildren(table(rows, ['الإيقاع', 'نسبة التصنيف الصحيح']));
+    $('e-eval-note').textContent = 'الحساسية: كم من الإيقاعات القابلة للصدمة كُشفت. النوعية: كم من غير القابلة صُنّفت صحيحاً. الإشارات اصطناعية من المولّد نفسه، فالأرقام متفائلة مقارنة بالواقع.';
+    return e;
+  }
+  function showSweep() {
+    var levels = [0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5], rows = levels.map(function (nz) { var e = evaluate(nz, 120, 7); return [nz.toFixed(2), fmtP(e.sens), fmtP(e.spec)]; });
+    $('e-eval-card').hidden = false; $('e-eval-title').textContent = 'أثر الضجيج على الأداء (١٢٠ عينة لكل إيقاع)';
+    $('e-eval-table').replaceChildren(table(rows, ['الضجيج', 'الحساسية', 'النوعية']));
+    $('e-eval-note').textContent = 'كلما زاد الضجيج ساء التصنيف. وهذا مع إشارات اصطناعية؛ الإشارات الحقيقية أصعب. لهذا لا وجود لدقة ١٠٠٪.';
+    return rows;
+  }
+  $('e-noise').addEventListener('input', function () { $('e-noise-v').textContent = parseFloat($('e-noise').value).toFixed(2); });
+  $('e-gen').addEventListener('click', function () { showResult($('e-type').value, parseFloat($('e-noise').value)); });
+  $('e-eval').addEventListener('click', showEval);
+  $('e-sweep').addEventListener('click', showSweep);
+
+  // ====================== NIGHT IMAGE ======================
+  var srcImg = null; // ImageData-like: {w,h,data}
+  function setSource(canvasEl) {
+    var c = canvasEl.getContext('2d'); srcImg = { w: canvasEl.width, h: canvasEl.height, data: c.getImageData(0, 0, canvasEl.width, canvasEl.height).data };
+    process();
+  }
+  function loadFile(file) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var max = 640, sc = Math.min(1, max / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+      var cv = $('i-work'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url); setSource(cv);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); };
+    im.src = url;
+  }
+  function demoImage() {
+    var w = 360, h = 240, cv = $('i-work'); cv.width = w; cv.height = h; var c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6aa8e6'); g.addColorStop(0.55, '#c9d8e8'); g.addColorStop(0.56, '#6b7a4f'); g.addColorStop(1, '#3f4a2c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#8a5a3c'; c.fillRect(70, 110, 90, 70); c.fillStyle = '#b53a3a'; c.beginPath(); c.moveTo(60, 110); c.lineTo(115, 70); c.lineTo(170, 110); c.fill();
+    c.fillStyle = '#f4d35e'; c.fillRect(105, 140, 22, 40); c.fillStyle = '#2f6f4f'; c.beginPath(); c.arc(250, 120, 38, 0, 6.28); c.fill(); c.fillStyle = '#5b3a24'; c.fillRect(246, 150, 8, 40);
+    c.fillStyle = '#fff4c2'; c.beginPath(); c.arc(300, 40, 16, 0, 6.28); c.fill();
+    var id = c.getImageData(0, 0, w, h), d = id.data, r = rng(5);
+    for (var i = 0; i < d.length; i += 4) { for (var k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, d[i + k] * 0.1 + gauss(r) * 5)); }
+    c.putImageData(id, 0, 0); setSource(cv);
+  }
+  function median3(src, w, h, passes) {
+    var a = src, b = new Uint8ClampedArray(src.length);
+    for (var p = 0; p < passes; p++) {
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) for (var ch = 0; ch < 3; ch++) {
+        var vals = [], yy, xx;
+        for (yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) vals.push(a[(yy * w + xx) * 4 + ch]);
+        vals.sort(function (m, n) { return m - n; }); b[(y * w + x) * 4 + ch] = vals[vals.length >> 1];
+      }
+      for (var q = 3; q < b.length; q += 4) b[q] = 255;
+      var t = a; a = b; b = (t === src) ? new Uint8ClampedArray(src.length) : t;
+    }
+    return a;
+  }
+  function enhance(img, gain, gamma, passes, eq) {
+    var w = img.w, h = img.h, base = new Uint8ClampedArray(img.data); base = passes ? median3(base, w, h, passes) : base;
+    var n = w * h, out = new Float32Array(n * 3), lum = new Float32Array(n), i, c;
+    for (i = 0; i < n; i++) { for (c = 0; c < 3; c++) { var v = Math.min(1, (base[i * 4 + c] / 255) * gain); out[i * 3 + c] = Math.pow(v, gamma); } lum[i] = 0.299 * out[i * 3] + 0.587 * out[i * 3 + 1] + 0.114 * out[i * 3 + 2]; }
+    var hist = new Float64Array(256); for (i = 0; i < n; i++) hist[Math.min(255, Math.round(lum[i] * 255))]++;
+    var cdf = new Float64Array(256), s = 0; for (i = 0; i < 256; i++) { s += hist[i]; cdf[i] = s / n; }
+    var res = new Uint8ClampedArray(n * 4), clipped = 0, sum0 = 0, sum1 = 0;
+    for (i = 0; i < n; i++) {
+      var L = lum[i], Le = cdf[Math.min(255, Math.round(L * 255))], Lt = L * (1 - eq) + Le * eq, k = L > 1e-4 ? Lt / L : 1, maxc = 0;
+      for (c = 0; c < 3; c++) { var o = Math.max(0, Math.min(1, out[i * 3 + c] * k)); res[i * 4 + c] = Math.round(o * 255); if (o > maxc) maxc = o; }
+      res[i * 4 + 3] = 255; if (maxc >= 0.999) clipped++;
+      sum1 += 0.299 * res[i * 4] + 0.587 * res[i * 4 + 1] + 0.114 * res[i * 4 + 2]; sum0 += 0.299 * img.data[i * 4] + 0.587 * img.data[i * 4 + 1] + 0.114 * img.data[i * 4 + 2];
+    }
+    return { data: res, m0: sum0 / n, m1: sum1 / n, clip: clipped / n };
+  }
+  var lastResult = null;
+  function process() {
+    if (!srcImg) return;
+    var gain = parseFloat($('i-gain').value), gamma = parseFloat($('i-gamma').value), den = parseInt($('i-den').value, 10), eq = parseFloat($('i-eq').value);
+    $('i-gain-v').textContent = gain.toFixed(1); $('i-gamma-v').textContent = gamma.toFixed(2); $('i-den-v').textContent = String(den); $('i-eq-v').textContent = eq.toFixed(2);
+    var r = enhance(srcImg, gain, gamma, den, eq); lastResult = r;
+    var b = $('i-before'); b.width = srcImg.w; b.height = srcImg.h; b.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(srcImg.data), srcImg.w, srcImg.h), 0, 0);
+    var tmp = document.createElement('canvas'); tmp.width = srcImg.w; tmp.height = srcImg.h; tmp.getContext('2d').putImageData(new ImageData(r.data, srcImg.w, srcImg.h), 0, 0);
+    $('i-after').src = tmp.toDataURL('image/png');
+    $('i-m0').textContent = r.m0.toFixed(1) + ' / 255'; $('i-m1').textContent = r.m1.toFixed(1) + ' / 255'; $('i-clip').textContent = (r.clip * 100).toFixed(1) + '٪';
+    $('i-out').hidden = false;
+  }
+  $('i-file').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (f) loadFile(f); });
+  $('i-demo').addEventListener('click', demoImage);
+  ['i-gain', 'i-gamma', 'i-den', 'i-eq'].forEach(function (id) { $(id).addEventListener('input', process); });
+
+  // ====================== TABS ======================
+  function tab(w) {
+    ['spec', 'ecg', 'img'].forEach(function (n) { $('pane-' + n).hidden = n !== w; $('tab-' + n).setAttribute('aria-selected', n === w); });
+    if (w === 'ecg' && $('e-result').hidden) showResult($('e-type').value, parseFloat($('e-noise').value));
+  }
+  ['spec', 'ecg', 'img'].forEach(function (n) { $('tab-' + n).addEventListener('click', function () { tab(n); }); });
+
+  window.__lab = { generate: generate, classify: classify, evaluate: evaluate, enhance: enhance, TYPES: TYPES };
+})();
+</script>
