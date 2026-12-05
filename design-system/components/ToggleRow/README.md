@@ -1,0 +1,1 @@
+A 52 px row on `surface-field` with a label and a switch. Off: `ink-placeholder` track with the `ink` pill knob at the start. On: `control-on` track with the knob at the end (the knob flips sides in RTL). The consumer provides `label`, `checked` and `onChange(next)`. Put a `HelperText` under it that says what it changes.

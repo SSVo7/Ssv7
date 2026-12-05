@@ -1,0 +1,26 @@
+<!-- @dsCard height=288 -->
+<style>
+  html, body { margin: 0; background: var(--surface-sheet); }
+  svg { display: block; width: 960px; height: 288px; }
+  .ground { fill: var(--surface-sheet); }
+  .accent { fill: var(--accent); } .field { fill: var(--surface-field); } .control { fill: var(--surface-control); } .serp { fill: var(--serp-surface); }
+  .pill { rx: 26px; ry: 26px; }
+  .name { font: 600 88px/0.95 var(--font-sans); fill: var(--ink); letter-spacing: -2px; }
+  .tag { font: 400 14px var(--font-sans); fill: var(--ink-muted); }
+</style>
+<svg viewBox="0 0 960 288" role="img" aria-label="Chatnow">
+<!-- blocks: accent 464x52, serp-surface 156x52, surface-field 300x52 and 464x52, surface-control 156x52 -->
+<!-- arrangement: four staggered rows right of x=480, 52px tall (size-row) with 8px gaps (space-2), like a settings list -->
+<!-- pattern: soft, large radii, so pills at radius-field (26px) = half the row height; chosen because the system is made of pill rows -->
+<!-- steps: size-row 52, space-2 8, radius-field 26, sheet margin 16 -->
+<rect class="ground" width="960" height="288"/>
+<rect class="accent pill" x="480" y="28" width="464" height="52"/>
+<rect class="field pill" x="480" y="88" width="300" height="52"/>
+<rect class="serp pill" x="788" y="88" width="156" height="52"/>
+<rect class="control pill" x="480" y="148" width="156" height="52"/>
+<rect class="field pill" x="644" y="148" width="300" height="52"/>
+<rect class="field pill" x="480" y="208" width="464" height="52"/>
+<rect class="accent pill" x="788" y="208" width="156" height="52"/>
+<text class="name" x="40" y="204">Chatnow</text>
+<text class="tag" x="42" y="236">Dark, rounded controls for settings sheets.</text>
+</svg>

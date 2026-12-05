@@ -1,0 +1,1 @@
+A 24 px pill label. Status fills (`success`, `danger`, `warning`) use their `on-` text colors; neutral uses `surface-control`. The text is always a word, never only a color. The consumer provides `status` and the word.

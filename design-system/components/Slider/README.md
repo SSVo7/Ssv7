@@ -1,0 +1,1 @@
+A native range input with a 4 px track (`ink-placeholder`), a `control-on` fill and the same 37 × 24 `ink` pill thumb as the switch. Keyboard arrows work; the fill starts at the right edge in RTL. The consumer provides `label`, `value`, `min`, `max` and `onChange`.

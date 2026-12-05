@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Chatnow",
+    "slug": "chatnow",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "chatnow",
+    "backgroundColor": "#1c1c1e",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ssv7.chatnow"
+    }
+  }
+}

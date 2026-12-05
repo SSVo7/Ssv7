@@ -1,0 +1,1 @@
+A row of text tabs. The selected tab is `ink`, semibold, with a 2 px `ink` underline; the others are `ink-muted`. The underline uses `ink`, not `accent`, so it holds 3:1 on `surface-sheet`. The consumer provides `tabs`, `value` and `onChange(id)`.

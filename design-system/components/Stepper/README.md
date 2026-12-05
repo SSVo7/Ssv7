@@ -1,0 +1,1 @@
+A 52 px row with a label and a minus, value, plus control. Each button is a 32 px round `IconButton` with a descriptive `aria-label`; the value is announced politely when it changes. The consumer provides `label`, `value`, `min`, `max` and `onChange(n)`. Buttons do nothing at the limits.

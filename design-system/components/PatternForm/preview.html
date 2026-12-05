@@ -1,0 +1,29 @@
+<!-- @dsCard group="Patterns" height=1000 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn(t[0]));
+  }));
+}
+// phone frames: dark LTR, light RTL (Arabic), high contrast LTR
+function Frames(fn) {
+  var F = [['dark','ltr'],['light','rtl'],['hc','ltr']];
+  return h('div', {style:{display:'grid',gap:16}}, F.map(function(f) {
+    return h('div', {key:f[0], 'data-theme':f[0], dir:f[1], className:'cn-sheet', style:{width:375,boxSizing:'border-box',borderRadius:38,overflow:'hidden',outline:'1px solid #8884',paddingBottom:16}}, fn(f[1]==='rtl'));
+  }));
+}
+
+function App() {
+  var s = st(''), d = st(false);
+  var err = d[0] && !s[0].trim() ? 'Enter a project title.' : null;
+  return Themes(function(){ return h('div',{style:{display:'grid',gap:8}},
+    h(C.SectionHeading,null,'General'),
+    h(C.TextField,{id:'pf-title',placeholder:'Project Title',value:s[0],error:err,onChange:function(e){s[1](e.target.value);}}),
+    h('div',{style:{marginTop:8}}, h(C.Button,{onClick:function(){d[1](true);}},'Save')),
+    err ? h(C.Toast,{status:'danger',children:'Fix the highlighted field and save again.'}) : null); });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

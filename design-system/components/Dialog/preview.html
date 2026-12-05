@@ -1,0 +1,15 @@
+<!-- @dsCard group="Feedback" height=360 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn());
+  }));
+}
+function App() {
+  return h('div',{className:'cn-scrim'}, h(C.Dialog,{title:'Discard changes?',primaryLabel:'Discard',secondaryLabel:'Keep editing',children:'You have unsaved changes to this project.'}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

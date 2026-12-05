@@ -1,0 +1,325 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T16:03:59Z"
+ },
+ "title": "Chatnow",
+ "namespace": "Chatnow",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18"
+  },
+  {
+   "name": "react-dom",
+   "version": "18"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Icons"
+ ],
+ "assetGroups": {
+  "Icons": {
+   "name": "Icons",
+   "tile": "xs",
+   "order": [
+    "close.svg",
+    "plus.svg",
+    "check.svg",
+    "share.svg",
+    "upload.svg",
+    "more.svg",
+    "chevron.svg",
+    "updown.svg",
+    "info.svg",
+    "alert.svg",
+    "arrow-down.svg",
+    "arrow-left.svg",
+    "arrow-right.svg",
+    "arrow-up.svg",
+    "bell.svg",
+    "calendar.svg",
+    "chevron-down.svg",
+    "chevron-left.svg",
+    "chevron-up.svg",
+    "clock.svg",
+    "copy.svg",
+    "download.svg",
+    "edit.svg",
+    "eye.svg",
+    "filter.svg",
+    "globe.svg",
+    "heart.svg",
+    "help.svg",
+    "home.svg",
+    "image.svg",
+    "link.svg",
+    "lock.svg",
+    "menu.svg",
+    "minus.svg",
+    "refresh.svg",
+    "search.svg",
+    "settings.svg",
+    "star.svg",
+    "trash.svg",
+    "user.svg"
+   ],
+   "files": {
+    "close.svg": {
+     "name": "close.svg",
+     "blob": "7098af09e9073000db7f2bc62613602e",
+     "size": 215,
+     "type": "image/svg+xml"
+    },
+    "plus.svg": {
+     "name": "plus.svg",
+     "blob": "b0122228d7905a4db36e4dac739f62fe",
+     "size": 211,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "cfc277a24169e7eefd865952895ea0c7",
+     "size": 210,
+     "type": "image/svg+xml"
+    },
+    "share.svg": {
+     "name": "share.svg",
+     "blob": "dcfe7e0da9c387701590a4ab207ef2f1",
+     "size": 228,
+     "type": "image/svg+xml"
+    },
+    "upload.svg": {
+     "name": "upload.svg",
+     "blob": "98517af6c6ad46bdcebda171043cda0e",
+     "size": 223,
+     "type": "image/svg+xml"
+    },
+    "more.svg": {
+     "name": "more.svg",
+     "blob": "fbfe1935c9a7609f4207bed64a47ca6f",
+     "size": 224,
+     "type": "image/svg+xml"
+    },
+    "chevron.svg": {
+     "name": "chevron.svg",
+     "blob": "fb707fa2d85e070f912504142ab86e54",
+     "size": 207,
+     "type": "image/svg+xml"
+    },
+    "updown.svg": {
+     "name": "updown.svg",
+     "blob": "dc7531819fea294f8d42ce552b36292d",
+     "size": 220,
+     "type": "image/svg+xml"
+    },
+    "info.svg": {
+     "name": "info.svg",
+     "blob": "39466d1308a18a214ca377a642e77175",
+     "size": 211,
+     "type": "image/svg+xml"
+    },
+    "alert.svg": {
+     "name": "alert.svg",
+     "blob": "99e5a0f4a9676ae0b52ce11c4bf8e448",
+     "size": 214,
+     "type": "image/svg+xml"
+    },
+    "arrow-down.svg": {
+     "name": "arrow-down.svg",
+     "blob": "9ae9dcab9bc5c25d9f3c45cc951239b8",
+     "size": 216,
+     "type": "image/svg+xml"
+    },
+    "arrow-left.svg": {
+     "name": "arrow-left.svg",
+     "blob": "a243d178d782b51eb061eb1dd05e879a",
+     "size": 216,
+     "type": "image/svg+xml"
+    },
+    "arrow-right.svg": {
+     "name": "arrow-right.svg",
+     "blob": "c8e160570e1a432a624704d9f9ec39d0",
+     "size": 216,
+     "type": "image/svg+xml"
+    },
+    "arrow-up.svg": {
+     "name": "arrow-up.svg",
+     "blob": "49ff584b0840ea7ba152e31cad210e50",
+     "size": 215,
+     "type": "image/svg+xml"
+    },
+    "bell.svg": {
+     "name": "bell.svg",
+     "blob": "ba997546fe5e468d43bf16a21a9cbada",
+     "size": 239,
+     "type": "image/svg+xml"
+    },
+    "calendar.svg": {
+     "name": "calendar.svg",
+     "blob": "5c29da3beb0949cf2dc655bbcac5e025",
+     "size": 228,
+     "type": "image/svg+xml"
+    },
+    "chevron-down.svg": {
+     "name": "chevron-down.svg",
+     "blob": "515d41788271c0eb75f25d8484339020",
+     "size": 207,
+     "type": "image/svg+xml"
+    },
+    "chevron-left.svg": {
+     "name": "chevron-left.svg",
+     "blob": "0fa2e3c26a9c4cdbf1a43ad0f9eb091b",
+     "size": 209,
+     "type": "image/svg+xml"
+    },
+    "chevron-up.svg": {
+     "name": "chevron-up.svg",
+     "blob": "08e6e8629fe8f8af488a27f2a09b9354",
+     "size": 208,
+     "type": "image/svg+xml"
+    },
+    "clock.svg": {
+     "name": "clock.svg",
+     "blob": "81a8f84ffe1e915d4f7899f7f63db669",
+     "size": 242,
+     "type": "image/svg+xml"
+    },
+    "copy.svg": {
+     "name": "copy.svg",
+     "blob": "e14b48dd234db9280de6ffed18543332",
+     "size": 216,
+     "type": "image/svg+xml"
+    },
+    "download.svg": {
+     "name": "download.svg",
+     "blob": "7ac773f75a0944e895f8991f2a62f6a0",
+     "size": 223,
+     "type": "image/svg+xml"
+    },
+    "edit.svg": {
+     "name": "edit.svg",
+     "blob": "05c4c4a982bf7aad8f02efd19a20475d",
+     "size": 224,
+     "type": "image/svg+xml"
+    },
+    "eye.svg": {
+     "name": "eye.svg",
+     "blob": "fc6ec6ebeb3b68adad2a1b18278809f8",
+     "size": 278,
+     "type": "image/svg+xml"
+    },
+    "filter.svg": {
+     "name": "filter.svg",
+     "blob": "58b08764643837a434b400b184521a02",
+     "size": 218,
+     "type": "image/svg+xml"
+    },
+    "globe.svg": {
+     "name": "globe.svg",
+     "blob": "d7567c3d95165300f505c1d157bc56d5",
+     "size": 294,
+     "type": "image/svg+xml"
+    },
+    "heart.svg": {
+     "name": "heart.svg",
+     "blob": "7f86763b8535256a1ef58013e631f729",
+     "size": 263,
+     "type": "image/svg+xml"
+    },
+    "help.svg": {
+     "name": "help.svg",
+     "blob": "33bd9401b435d93218aac4fb45bd6be1",
+     "size": 280,
+     "type": "image/svg+xml"
+    },
+    "home.svg": {
+     "name": "home.svg",
+     "blob": "31fe814dd42e125b3433d88192c30ceb",
+     "size": 218,
+     "type": "image/svg+xml"
+    },
+    "image.svg": {
+     "name": "image.svg",
+     "blob": "e07c90f0d29a538c7926095e829ef379",
+     "size": 238,
+     "type": "image/svg+xml"
+    },
+    "link.svg": {
+     "name": "link.svg",
+     "blob": "4bbe6eca4b475591c45296974f6aedbe",
+     "size": 303,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "c1a1da27dd7c777f449c12948c9f41e4",
+     "size": 229,
+     "type": "image/svg+xml"
+    },
+    "menu.svg": {
+     "name": "menu.svg",
+     "blob": "787b056e455999af6696bebb9996743e",
+     "size": 218,
+     "type": "image/svg+xml"
+    },
+    "minus.svg": {
+     "name": "minus.svg",
+     "blob": "a4e750a26fa41003c78f27bf105e39ef",
+     "size": 203,
+     "type": "image/svg+xml"
+    },
+    "refresh.svg": {
+     "name": "refresh.svg",
+     "blob": "9d42b2da4b5b5b8e925753985cb3d2e9",
+     "size": 227,
+     "type": "image/svg+xml"
+    },
+    "search.svg": {
+     "name": "search.svg",
+     "blob": "8f4390b4043c705ed263711543c609f2",
+     "size": 244,
+     "type": "image/svg+xml"
+    },
+    "settings.svg": {
+     "name": "settings.svg",
+     "blob": "28530cd12203d829c7a4c2d657aa2203",
+     "size": 236,
+     "type": "image/svg+xml"
+    },
+    "star.svg": {
+     "name": "star.svg",
+     "blob": "187db19f951e6171f1c302ecdee7d7da",
+     "size": 259,
+     "type": "image/svg+xml"
+    },
+    "trash.svg": {
+     "name": "trash.svg",
+     "blob": "42c7f5a53d8308a81d3c4b64bfaf2b8e",
+     "size": 228,
+     "type": "image/svg+xml"
+    },
+    "user.svg": {
+     "name": "user.svg",
+     "blob": "eb69b40bef6557b8b40c871c1285ac01",
+     "size": 256,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-01T16:25:02Z",
+  "via": "Claude Code",
+  "note": "Added screens, patterns, 9 components, 40 icons, contrast table and accessibility rules"
+ }
+}

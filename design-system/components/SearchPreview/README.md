@@ -1,0 +1,1 @@
+A white `radius-field` card that previews a search result: title in `serp-title`, URL in `serp-url`, description in `serp-snippet`. It stays light in every theme (a 1 px edge appears in high contrast). The consumer provides `title`, `url` and `description`.

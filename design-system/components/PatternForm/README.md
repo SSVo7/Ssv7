@@ -1,0 +1,1 @@
+Validate on Save, not on every keystroke. A bad field shows a 2 px `danger` edge, an alert icon and the error sentence under it (`TextField` `error`, announced with `role="alert"`), and a `danger` `Toast` summarizes. The message says what to enter, not what went wrong. The preview is live: press Save with an empty title.

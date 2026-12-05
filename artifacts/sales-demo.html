@@ -1,0 +1,139 @@
+<title>لوحة الباقات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Single dark graphite look, every color set explicitly. */
+  :root {
+    --bg: #0f1012;
+    --card: #17191c;
+    --edge: rgba(255,255,255,0.08);
+    --ink: #f2f4f5;
+    --muted: #a3a9ae;
+    --accent: #8fdcff;
+    --on-accent: #04131b;
+    --green: #9fe3bd;
+    --radius: 20px;
+    --font: -apple-system, "SF Arabic", "SF Pro Text", "Geeza Pro", "Noto Naskh Arabic", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  body {
+    font-size: 17px; line-height: 1.55;
+    padding: calc(env(safe-area-inset-top,0px) + 16px) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px, env(safe-area-inset-left,0px));
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+  .demo-tag { font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--accent); padding: 4px 10px; border-radius: 999px; }
+  .note { margin: 0; font-size: 13px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 14px; display: grid; gap: 4px; }
+  .tile h2 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .tile .val { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .tile .val.rev { color: var(--green); }
+  .controls { display: grid; gap: 10px; }
+  button { font: inherit; cursor: pointer; }
+  .act { min-height: 52px; border-radius: var(--radius); border: 1px solid var(--edge); background: var(--card); color: var(--ink); font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 12px; text-align: start; }
+  .act .plus { color: var(--accent); font-size: 22px; font-weight: 700; }
+  .act.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .act.primary .plus { color: var(--on-accent); }
+  .act:active { transform: scale(0.99); }
+  .panel { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
+  .panel h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+  .log li { font-size: 14px; color: var(--ink); padding: 8px 10px; background: rgba(0,0,0,0.25); border-radius: 12px; }
+  .log time { color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .reset { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 6px 2px; justify-self: start; text-decoration: underline; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .act:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>لوحة الباقات التدريبية</h1>
+    <span class="demo-tag">ديمو</span>
+  </header>
+  <p class="note">أرقام تجريبية فقط، تُحفظ على هذا الجهاز وحده. غيّرها بالأزرار لعرض فكرة عملك، ثم «ابدأ من جديد».</p>
+
+  <div class="tiles">
+    <div class="tile"><h2>الباقات المفعّلة</h2><div class="val" id="packages">0</div></div>
+    <div class="tile"><h2>المتدربون</h2><div class="val" id="trainees">0</div></div>
+    <div class="tile"><h2>الإيراد (ريال)</h2><div class="val rev" id="revenue">0</div></div>
+  </div>
+
+  <div class="controls">
+    <button class="act primary" id="btn-package">
+      <span>باقة كاملة — ٦ أفراد</span><span class="plus">+ ١٥٬٠٠٠</span>
+    </button>
+    <button class="act" id="btn-trainee">
+      <span>متدرب إضافي</span><span class="plus">+ ٦٠</span>
+    </button>
+    <button class="act" id="btn-mini">
+      <span>خدمة مصغّرة — استشارة أو تقييم فكرة</span><span class="plus">+ ٥٠٠</span>
+    </button>
+  </div>
+
+  <div class="panel">
+    <h2>سجل العمليات</h2>
+    <ul class="log" id="log" aria-live="polite"></ul>
+  </div>
+
+  <button class="reset" id="reset">ابدأ من جديد</button>
+</div>
+
+<script>
+  var FMT = new Intl.NumberFormat('ar-SA');
+  var KEY = 'svo7.sales.demo.v1';
+  var seed = { packages: 0, trainees: 0, revenue: 0, log: [] };
+  var state = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? Object.assign({}, seed, JSON.parse(raw)) : clone(seed);
+    } catch (e) { return clone(seed); }
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function nowLabel() {
+    var d = new Date();
+    return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2);
+  }
+  function add(entry) {
+    state.log.unshift({ t: nowLabel(), text: entry });
+    state.log = state.log.slice(0, 50);
+  }
+  function render() {
+    document.getElementById('packages').textContent = FMT.format(state.packages);
+    document.getElementById('trainees').textContent = FMT.format(state.trainees);
+    document.getElementById('revenue').textContent = FMT.format(state.revenue);
+    var ul = document.getElementById('log');
+    ul.replaceChildren.apply(ul, state.log.map(function (e) {
+      var li = document.createElement('li');
+      var time = document.createElement('time');
+      time.textContent = e.t;
+      li.append(e.text + '  ');
+      li.append(time);
+      return li;
+    }));
+  }
+  function act(fn) { fn(); persist(); render(); }
+
+  document.getElementById('btn-package').addEventListener('click', function () {
+    act(function () { state.packages += 1; state.trainees += 6; state.revenue += 15000; add('باقة كاملة: ٦ أفراد، ١٥٬٠٠٠ ريال.'); });
+  });
+  document.getElementById('btn-trainee').addEventListener('click', function () {
+    act(function () { state.trainees += 1; state.revenue += 60; add('متدرب إضافي: ٦٠ ريال.'); });
+  });
+  document.getElementById('btn-mini').addEventListener('click', function () {
+    act(function () { state.revenue += 500; add('خدمة مصغّرة: ٥٠٠ ريال.'); });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    act(function () { state.packages = 0; state.trainees = 0; state.revenue = 0; state.log = []; });
+  });
+
+  render();
+</script>
