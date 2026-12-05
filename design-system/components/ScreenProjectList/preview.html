@@ -1,0 +1,31 @@
+<!-- @dsCard group="Screens" height=1230 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn(t[0]));
+  }));
+}
+// phone frames: dark LTR, light RTL (Arabic), high contrast LTR
+function Frames(fn) {
+  var F = [['dark','ltr'],['light','rtl'],['hc','ltr']];
+  return h('div', {style:{display:'grid',gap:16}}, F.map(function(f) {
+    return h('div', {key:f[0], 'data-theme':f[0], dir:f[1], className:'cn-sheet', style:{width:375,boxSizing:'border-box',borderRadius:38,overflow:'hidden',outline:'1px solid #8884',paddingBottom:16}}, fn(f[1]==='rtl'));
+  }));
+}
+
+function App() {
+  return Frames(function(rtl){ return h('div',null,
+    h('div',{style:{padding:'20px 16px 12px'}}, h(C.SectionHeading,null,(rtl ? 'المشاريع' : 'Projects'))),
+    h('div',{style:{padding:'0 16px',display:'grid',gap:12}},
+      h(C.SearchField,{value:'',placeholder:(rtl ? 'ابحث في المشاريع' : 'Search projects'),onChange:function(){}}),
+      h(C.Tabs,{value:'all',tabs:[{id:'all',label:(rtl ? 'الكل' : 'All')},{id:'mine',label:(rtl ? 'مشاريعي' : 'Mine')}]}),
+      h(C.List,null,
+        h(C.ListItem,{title:'Chatnow Notes',subtitle:(rtl ? 'عُدّل اليوم' : 'Edited today'),trailing:h(C.Badge,{status:'success'},(rtl ? 'منشور' : 'Published')),onClick:function(){}}),
+        h(C.ListItem,{title:'Support Bot',subtitle:(rtl ? 'عُدّل أمس' : 'Edited yesterday'),trailing:h(C.Badge,{status:'warning'},(rtl ? 'قيد المراجعة' : 'Pending')),onClick:function(){}}),
+        h(C.ListItem,{title:'Landing Page',subtitle:(rtl ? 'عُدّل قبل 3 أيام' : 'Edited 3 days ago'),trailing:h(C.Badge,null,(rtl ? 'مسودة' : 'Draft')),onClick:function(){}})))); });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

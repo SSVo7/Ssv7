@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SS.707 CORTEX</title>
+  <meta name="description" content="SS.707 CORTEX — نسخة تجريبية ببيانات اصطناعية">
+  <meta name="theme-color" content="#0f1012">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CORTEX">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1 class="brand">SS.707 CORTEX</h1>
+      <button id="lang" class="pill" type="button" aria-label="Language">EN</button>
+    </header>
+
+    <section class="card glass" aria-labelledby="proj-label">
+      <label id="proj-label" for="project" class="label" data-i18n="currentProject"></label>
+      <select id="project" class="select"></select>
+      <p class="hint" data-i18n="syntheticOnly"></p>
+    </section>
+
+    <section class="card glass" aria-labelledby="cmd-label">
+      <label id="cmd-label" for="cmd" class="label" data-i18n="command"></label>
+      <textarea id="cmd" class="cmd" rows="3" maxlength="2000" data-i18n-placeholder="commandPlaceholder"></textarea>
+      <div id="result" class="result" aria-live="polite" hidden>
+        <span id="chip" class="chip"></span>
+        <div id="result-body" class="result-body"></div>
+        <div id="approve-row" class="row" hidden>
+          <button id="approve" class="btn primary" type="button" data-i18n="approve"></button>
+          <button id="cancel" class="btn" type="button" data-i18n="cancel"></button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="quick" aria-label="Quick actions" id="quick"></nav>
+
+    <section class="card glass" aria-labelledby="tasks-label">
+      <h2 id="tasks-label" class="label" data-i18n="tasks"></h2>
+      <ul id="tasks" class="list"></ul>
+    </section>
+  </div>
+
+  <footer class="dock">
+    <div class="status" aria-live="polite">
+      <span class="label small" data-i18n="status"></span>
+      <span id="status" class="chip">LOCAL</span>
+    </div>
+    <button id="doit" class="doit" type="button" data-i18n="doIt"></button>
+  </footer>
+
+  <dialog id="sheet" class="sheet">
+    <form method="dialog" class="sheet-inner">
+      <h2 id="sheet-title" class="sheet-title"></h2>
+      <div id="sheet-body"></div>
+      <div class="row end">
+        <button class="btn" value="close" data-i18n="close"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

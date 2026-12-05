@@ -1,0 +1,1 @@
+A short label on an `ink` bubble with `on-ink` text, shown on hover and keyboard focus and hidden on Escape. It is linked with `aria-describedby`. The consumer provides `text` and exactly one focusable child. Use it only to name an icon-only control; never put essential information in it.

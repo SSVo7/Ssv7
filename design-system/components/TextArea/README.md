@@ -1,0 +1,1 @@
+Multi-line field on `surface-field`, at least 156 px tall, same `radius-field` and 18 px inset as TextField. Follow it with a `HelperText` that says where the text is used. The consumer provides `value`, `onChange` and `placeholder`.

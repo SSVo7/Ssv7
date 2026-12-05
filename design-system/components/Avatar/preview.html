@@ -1,0 +1,15 @@
+<!-- @dsCard group="Content" height=250 -->
+<div id="root" style="background:var(--surface-sheet);padding:12px;font-family:var(--font-sans);"></div>
+<script>
+var C = window.Chatnow, h = React.createElement, st = React.useState;
+var TH = [['dark','Dark'],['light','Light'],['hc','High contrast']];
+function Themes(fn) {
+  return h('div', {style:{display:'grid',gap:12}}, TH.map(function(t) {
+    return h('div', {key:t[0], 'data-theme':t[0], className:'cn-sheet', style:{padding:16,borderRadius:16,outline:'1px solid #8884'}}, fn());
+  }));
+}
+function App() {
+  return Themes(function(){ return h('div',{style:{display:'flex',gap:12,alignItems:'center'}}, h(C.Avatar,{name:'Sara Almutairi'}), h(C.Avatar,{name:'Omar',size:52}), h(C.Avatar,{name:'Layla Hassan',size:32})); });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

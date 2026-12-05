@@ -1,0 +1,1 @@
+A searchable list: `SearchField` above a `List` that filters as the user types, with an `EmptyState` when nothing matches. Keep the field mounted so focus is not lost. The preview is live: type `bot` or `zzz`.

@@ -1,0 +1,1 @@
+While content loads, draw `Skeleton` blocks that match the final rows. They do not animate. Swap them for the real rows when data arrives; do not mix the two. For a task with a known length use `ProgressBar`.

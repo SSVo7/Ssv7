@@ -1,0 +1,1 @@
+A pill track on `surface-field` holding two to four options. The selected option is an `ink` pill with `on-ink` text. The consumer provides `options`, `value` and `onChange(id)`. Don't use it for more than four choices; use `SelectRow`.
