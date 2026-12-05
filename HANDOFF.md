@@ -40,6 +40,8 @@ When you **start**: read this file and `MANUS.md` (rules), run `bash tools/verif
 | Training-package sales demo (synthetic numbers) | `artifacts/sales-demo.html` | Built | 2 browser checks |
 | Letters generator (funding, application cover, claim notice, authorization) plus task board | `artifacts/letters-generator.html` | Built | 4 browser checks |
 | Idea lab: compiled spec, rhythm-classification simulation, dark-image enhancement | `artifacts/idea-lab.html` | Built | 8 browser checks |
+| Fraud-awareness teaser: three escalating scenarios, answers unlock after the third, local video slot, CSS 3D (no WebGL, no AI calls) | `artifacts/fraud-guard-teaser.html` | Built | 9 browser checks, including answers hidden until the third and reduced-motion |
+| Strategies, all in one place (Arabic) | `STRATEGIES.md` | Written | n/a |
 | Expo shell: five small apps, seven tools each, five shared icons | `app/` | Dependencies install, `tsc` passes, iOS bundle builds; **never run in a simulator or on a device** | `npm install`; `tsc --noEmit` on 10 files with a negative control; `expo export --platform ios` (730 modules, 1.7 MB Hermes bundle) |
 | Verifier | `tools/verify.sh`, `tools/check-artifacts.mjs` | Built | Runs green |
 | Pull request | `SSVo7/Ssv7` #1 | Merged into `main` by the owner on 2026-12-05 | n/a |
@@ -52,8 +54,8 @@ Run `bash tools/verify.sh`. Baseline on 2026-12-05:
 
 - 6 JSON and manifest files parse.
 - 18 unit tests pass (router 7, worker 7, seal 4).
-- 4 artifact pages compile, have a title, and use no `innerHTML`.
-- 18 artifact behaviour checks pass.
+- 5 artifact pages compile, have a title, and use no `innerHTML`.
+- 27 artifact behaviour checks pass.
 - 19 CORTEX end-to-end checks pass with no console errors.
 - `app/` type-checks: `cd app && npm install && npx tsc --noEmit` (verify.sh runs it when `app/node_modules` exists).
 
@@ -122,3 +124,4 @@ The image tool is software brightening and denoising of an existing photo. It is
 
 - **2026-12-05, Claude (cloud session).** Created this handoff. Copied the four artifact sources into `artifacts/`, added `tools/verify.sh`, `tools/check-artifacts.mjs`, `tools/wrap.py` and `cortex/tests/artifacts.e2e.cjs`. Tested: full verifier green (see section 4). Not tested: items in section 7. Next: step 2.
 - **2026-12-05 (later), Claude (cloud session).** The owner merged PR #1 into `main`. Continued on `main`: the first `npm install` in `app/` failed because two dependency versions in `package.json` were wrong (my earlier mistake: `expo-status-bar` and `@react-native-async-storage/async-storage` had swapped numbers). Fixed from the registry (`expo ~58.1.1`, `expo-status-bar ~58.0.5`, async-storage `^3.1.1`, `react-native-safe-area-context ^5.11.1`, `@types/react ^19.3.3`). Tested: install works (498 packages); `tsc --noEmit` is clean on 10 files and catches an injected error; `expo export --platform ios` bundles 730 modules. Added the type-check to `tools/verify.sh`. Not tested: any run on a device or simulator. Next: step 3.
+- **2026-12-06, Claude (cloud session).** Added `artifacts/fraud-guard-teaser.html` (fraud-awareness simulation teaser) and `STRATEGIES.md`. The owner asked for a simulation of "loopholes"; declined to build tools to exploit vulnerabilities or limits and built the awareness simulation instead. `svguard.com` was opened: it is SOVEREIGN™, a Nigerian electoral platform belonging to someone else, so it is not copied. Tested: 9 new browser checks; full verifier below. Not tested: a real video in the slot (a placeholder blob was used), a real iPhone.
