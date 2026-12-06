@@ -44,9 +44,10 @@ npx eas submit --platform ios
 - `package.json`, `app.json` and `tsconfig.json` parse as valid JSON.
 - Every relative import resolves to a file.
 - The icon paths come from the design system's own icon set (40 entries).
+- `npm install`, `tsc --noEmit` (10 files) and `expo export --platform ios` (730 modules, Hermes bundle) pass.
 
 **Not checked (needs your machine):**
-- `npm install`, `expo install --fix` and `tsc --noEmit` have not run. The scaffolder and dependency install were blocked in this session, so the dependency versions in `package.json` are not yet aligned with each other. `expo install --fix` is the first step.
+- `expo install --fix` has not been run. Dependency versions were set by hand from the npm registry.
 - The app has not run in a simulator or on a device. Layout and touch behavior are unverified.
 - The Project Settings screen matches the design tokens by hand. It has not been compared pixel by pixel with the source screenshot.
 

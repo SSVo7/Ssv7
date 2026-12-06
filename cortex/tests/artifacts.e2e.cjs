@@ -80,6 +80,32 @@ function wrap(file) {
   check('teaser: Arabic switches the page to RTL', (await p.evaluate(() => document.querySelector('.wrap').getAttribute('dir'))) === 'rtl');
   check('teaser: no horizontal overflow', await noOverflow(p));
 
+
+  // ---- fraud-awareness teaser ----
+  p = await open('fraud-guard-teaser.html');
+  await p.click('#start');
+  check('fraud: answers are not shown while answering', !(await p.locator('body').innerText()).includes('الصحيح:'));
+  check('fraud: next is disabled until an option is chosen', await p.locator('#next').isDisabled());
+  await p.locator('#opts .opt').nth(1).click(); await p.click('#next');
+  await p.locator('#opts .opt').nth(1).click(); await p.click('#next');
+  check('fraud: still no answers after the second scenario', !(await p.locator('body').innerText()).includes('الصحيح:') && (await p.locator('#result').isHidden()));
+  await p.locator('#opts .opt').nth(2).click(); await p.click('#next');
+  const done = await p.locator('#result').innerText();
+  check('fraud: after the third, score 3/3 and explanations open', done.includes('٣ / ٣') && done.includes('الصحيح:') && done.includes('الرمز'));
+  await p.click('#again'); await p.click('#start');
+  for (let k = 0; k < 3; k++) { await p.locator('#opts .opt').nth(0).click(); await p.click('#next'); }
+  check('fraud: all-wrong picks score 0/3 and say which was wrong', (await p.locator('#result').innerText()).includes('٠ / ٣') && (await p.locator('#result .res .no').count()) >= 1);
+  await p.setInputFiles('#vfile', { name: 't.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a real video') });
+  check('fraud: chosen video is attached locally (blob URL, not uploaded)', (await p.locator('#vbox video').getAttribute('src')).startsWith('blob:'));
+  check('fraud: uses CSS 3D (perspective) and no canvas/WebGL', (await p.evaluate(() => getComputedStyle(document.querySelector('.stage')).perspective)) !== 'none' && (await p.locator('canvas').count()) === 0);
+  check('fraud: no horizontal overflow', await noOverflow(p));
+  const rctx = await browser.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  const rp = await rctx.newPage(); await rp.goto(wrap('fraud-guard-teaser.html'));
+  const box = await rp.locator('#holo-quiz').boundingBox();
+  await rp.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.9);
+  check('fraud: tilt is off under reduced motion', (await rp.evaluate(() => document.getElementById('holo-quiz').style.getPropertyValue('--ry'))) === '');
+  await rctx.close();
+
   await browser.close();
   console.log(results.join('\n'));
   console.log('console/page errors:', JSON.stringify(errors));

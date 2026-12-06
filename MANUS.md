@@ -29,7 +29,7 @@ SS.707 CORTEX: an Arabic-first, right-to-left assistant for iPhone with one main
 | `cortex/worker/` | Cloudflare Worker `/api/route`, the only place that holds the Claude key | Built, tested with a fake model, never run against the live API |
 | `cortex/docs/` | architecture, privacy data map, threat model, cost routing, test checklist, App Intent spec, deployment | Written |
 | `design-system/` | Chatnow design system: tokens, 28 component previews, 40 icons | Built |
-| `app/` | Expo shell (five small apps, seven tools each) | Not installed or type-checked |
+| `app/` | Expo shell (five small apps, seven tools each) | Installs, type-checks and bundles for iOS; never run on a device |
 
 ## Not built yet
 

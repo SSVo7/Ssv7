@@ -9,16 +9,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-native-async-storage/async-storage": "^2.2.0",
-    "expo": "~58.1.0",
-    "expo-status-bar": "~3.1.1",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "expo": "~58.1.1",
+    "expo-status-bar": "~58.0.5",
     "react": "19.3.1",
     "react-native": "0.88.1",
-    "react-native-safe-area-context": "^5.6.0",
+    "react-native-safe-area-context": "^5.11.1",
     "react-native-svg": "^15.16.2"
   },
   "devDependencies": {
-    "@types/react": "~19.1.0",
+    "@types/react": "^19.3.3",
     "typescript": "^5.9.0"
   }
 }

@@ -1,0 +1,184 @@
+<title>اختبار الحارس</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root {
+    --bg:#0b0d0f; --card:#14171a; --edge:rgba(255,255,255,0.10); --ink:#f2f4f5; --muted:#a8afb4;
+    --accent:#8fdcff; --on-accent:#04131b; --ok:#9fe3bd; --bad:#ff9b85; --amber:#ffcf66; --radius:20px;
+    --font:-apple-system,"SF Arabic","SF Pro Text","Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif; color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); }
+  [hidden] { display:none !important; }
+  body { font-size:17px; line-height:1.6; -webkit-text-size-adjust:100%;
+    padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 36px) max(16px,env(safe-area-inset-left,0px)); }
+  .wrap { max-width:620px; margin:0 auto; display:grid; gap:16px; }
+  .eyebrow { margin:0; font-size:13px; font-weight:700; color:var(--accent); letter-spacing:0.04em; }
+  h1 { margin:0; font-size:clamp(30px,8vw,44px); line-height:1.15; font-weight:800; text-wrap:balance; }
+  h2 { margin:0; font-size:17px; font-weight:700; }
+  .lead { margin:0; font-size:18px; color:var(--muted); }
+  .note { margin:0; font-size:13px; color:var(--muted); }
+
+  /* ---- holographic card: CSS 3D only (no WebGL, no libraries) ---- */
+  .stage { perspective:900px; }
+  .holo { --rx:0deg; --ry:0deg; --gx:50%; --gy:30%;
+    position:relative; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry));
+    transition:transform .12s ease-out; border-radius:var(--radius); padding:18px; touch-action:pan-y;
+    background:linear-gradient(160deg,#171b1f,#0f1215); border:1px solid var(--edge); overflow:hidden; }
+  .holo::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(circle at var(--gx) var(--gy),rgba(143,220,255,0.22),transparent 55%); }
+  .holo::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,0.035) 0 1px,transparent 1px 4px); }
+  .holo > * { position:relative; transform:translateZ(24px); }
+  .holo .depth { transform:translateZ(46px); }
+  .video { aspect-ratio:16/9; width:100%; border-radius:14px; background:#06080a; border:1px solid var(--edge); display:grid; place-items:center; overflow:hidden; }
+  .video video { width:100%; height:100%; object-fit:cover; background:#000; }
+  .video .empty { display:grid; gap:10px; justify-items:center; padding:14px; text-align:center; color:var(--muted); font-size:14px; }
+
+  .btn { min-height:48px; padding-inline:20px; border-radius:999px; border:1px solid var(--edge); background:rgba(255,255,255,0.08); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:var(--on-accent); border-color:transparent; }
+  .btn.big { min-height:56px; font-size:19px; width:100%; }
+  input[type=file] { width:100%; font:inherit; font-size:14px; color:var(--muted); }
+
+  .steps { display:flex; gap:8px; align-items:center; }
+  .dot { flex:1; height:8px; border-radius:999px; background:rgba(255,255,255,0.12); overflow:hidden; }
+  .dot > i { display:block; height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .dot.done > i { width:100%; } .dot.now > i { width:50%; }
+  .chip { display:inline-flex; align-items:center; height:26px; padding-inline:10px; border-radius:999px; font-size:12px; font-weight:800; }
+  .lv1 { background:rgba(159,227,189,0.16); color:var(--ok); } .lv2 { background:rgba(255,207,102,0.16); color:var(--amber); } .lv3 { background:rgba(255,155,133,0.16); color:var(--bad); }
+  .msg { border-radius:14px; padding:14px; background:rgba(0,0,0,0.38); border:1px solid var(--edge); font-size:16px; line-height:1.75; white-space:pre-wrap; }
+  .opts { display:grid; gap:10px; }
+  .opt { text-align:start; min-height:56px; padding:12px 16px; border-radius:16px; border:1px solid var(--edge); background:rgba(255,255,255,0.06); color:var(--ink); font:inherit; font-size:16px; cursor:pointer; }
+  .opt:active { transform:scale(0.99); }
+  .opt[aria-pressed="true"] { border-color:var(--accent); background:rgba(143,220,255,0.14); }
+  .locked { border:1px dashed var(--edge); border-radius:14px; padding:12px 14px; font-size:14px; color:var(--muted); }
+  .score { font-size:44px; font-weight:900; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+  .res { display:grid; gap:8px; padding:14px; border-radius:14px; background:rgba(0,0,0,0.3); border:1px solid var(--edge); }
+  .res .ok { color:var(--ok); font-weight:800; } .res .no { color:var(--bad); font-weight:800; }
+  ul { margin:0; padding-inline-start:20px; display:grid; gap:6px; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { .holo { transition:none; } .dot > i { transition:none; } .opt:active { transform:none; } }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">محاكاة تعليمية · ٣ سيناريوهات · دقيقتان</p>
+  <h1>هل تلتقط الاحتيال قبل أن يلتقطك؟</h1>
+  <p class="lead">ثلاث مواقف تتصاعد صعوبتها. اختر ما ستفعله. <b>إجاباتك تُفتح بعد السؤال الثالث.</b></p>
+
+  <div class="stage"><div class="holo" id="holo-video">
+    <div class="video depth" id="vbox">
+      <div class="empty" id="vempty">
+        <span>مكان فيديو التيزر</span>
+        <label class="btn" for="vfile" style="display:inline-flex;align-items:center">اختر فيديو من جهازك</label>
+        <input id="vfile" type="file" accept="video/*" style="display:none">
+        <span style="font-size:12px">يُشغَّل على جهازك فقط ولا يُرفع لأي مكان</span>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="stage"><div class="holo" id="holo-quiz" aria-live="polite">
+    <div class="steps" id="steps" aria-hidden="true"><div class="dot"><i></i></div><div class="dot"><i></i></div><div class="dot"><i></i></div></div>
+    <div id="intro" style="display:grid;gap:12px;margin-top:12px">
+      <h2>ابدأ الاختبار</h2>
+      <p class="note">كل السيناريوهات مصنوعة للتدريب، ولا تنتسب لأي جهة حقيقية. لا بيانات تُجمع عنك.</p>
+      <button class="btn primary big" type="button" id="start">ابدأ السيناريو الأول</button>
+    </div>
+    <div id="q" hidden style="display:grid;gap:12px;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip" id="lvl"></span><span class="note" id="qn"></span></div>
+      <h2 id="qtitle"></h2>
+      <div class="msg" id="qmsg"></div>
+      <p class="note">ماذا تفعل؟</p>
+      <div class="opts" id="opts"></div>
+      <div class="locked" id="lockmsg">الإجابة الصحيحة والشرح يُفتحان بعد السؤال الثالث.</div>
+      <button class="btn primary big" type="button" id="next" disabled>التالي</button>
+    </div>
+    <div id="result" hidden style="display:grid;gap:12px;margin-top:12px">
+      <h2>نتيجتك</h2>
+      <div class="score" id="score"></div>
+      <p class="note" id="verdict"></p>
+      <div id="review" class="opts"></div>
+      <div class="res"><h2>ثلاث قواعد تحميك</h2>
+        <ul><li>لا تشارك رمز التحقق أو كلمة السر مع أي أحد، حتى لو قال إنه من الدعم.</li>
+        <li>الاستعجال والتهديد علامة احتيال. أوقف، ثم تحقق من الجهة من قناتها الرسمية بنفسك.</li>
+        <li>لا أحد يضمن موافقة تمويل، ولا يأخذ رسوماً مقدمة مقابل الموافقة.</li></ul></div>
+      <button class="btn big" type="button" id="again">أعد المحاولة</button>
+    </div>
+  </div></div>
+  <p class="note">هذه أداة توعية وليست استشارة قانونية أو أمنية. لو تعرضت لاحتيال فعلي، تواصل مع جهتك الرسمية مباشرة.</p>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SCENARIOS = [
+    { lv: 1, lvName: 'سهل', title: 'رسالة نصية عاجلة',
+      msg: 'رسالة وصلتك:\n«بنكك: تم إيقاف حسابك مؤقتاً. حدّث بياناتك خلال ساعة عبر الرابط التالي وإلا أُغلق الحساب.»',
+      opts: ['أضغط الرابط وأحدّث بياناتي بسرعة', 'أتجاهل الرسالة وأفتح تطبيق البنك بنفسي لأتأكد', 'أرد برقم هويتي لأثبت أنني صاحب الحساب'], right: 1,
+      why: 'الاستعجال والرابط علامتان كلاسيكيتان. البنوك لا تطلب تحديث البيانات بروابط في رسائل نصية. افتح التطبيق أو اتصل بالرقم الرسمي بنفسك.' },
+    { lv: 2, lvName: 'متوسط', title: 'عرض تمويل مغرٍ',
+      msg: 'يصلك على الواتساب:\n«تمويل مضمون ٢٠٠٬٠٠٠ ريال بدون كفيل وبدون زيارة. ادفع ٢٬٠٠٠ ريال رسوم موافقة اليوم لتصلك الدفعة غداً.»',
+      opts: ['أدفع الرسوم، فالمبلغ كبير والفرصة قد تضيع', 'أبحث عن الجهة في موقعها الرسمي، وأتذكر أنه لا أحد يضمن الموافقة ولا يأخذ رسوماً مقدمة', 'أرسل صورة هويتي لتسريع الطلب'], right: 1,
+      why: '«مضمون» مع «رسوم مقدمة» أشهر نمط نصب في التمويل. الجهات الحقيقية تقرر بعد دراسة طلبك ولا تضمن الموافقة قبلها. وصورة الهوية بيانات يُساء استخدامها.' },
+    { lv: 3, lvName: 'صعب', title: 'اتصال يعرف اسمك',
+      msg: 'يتصل بك رقم يقول:\n«أنا أحمد من دعم تطبيق الاشتراكات. عندنا خصم مكرر على بطاقتك بمبلغ ٣٤٩ ريالاً. سأعيده لك الآن، فقط أرسلت لك رمزاً، اقرأه عليّ لأكمل الاسترجاع.»',
+      opts: ['أقرأ له الرمز، فهو يعيد لي مالي', 'أطلب منه إرسال رابط لأتحقق', 'أنهي المكالمة، وأتصل أنا بالرقم الرسمي المكتوب داخل التطبيق'], right: 2,
+      why: 'الرمز الذي وصلك هو مفتاح الدخول أو الدفع باسمك، ومن يطلبه يريد أن يأخذ لا أن يعيد. ومعرفته بجزء من بياناتك لا تثبت شيئاً. أنهِ المكالمة واتصل أنت بالرقم الرسمي.' }
+  ];
+  var i = 0, picks = [];
+
+  function show(id) { ['intro', 'q', 'result'].forEach(function (n) { $(n).hidden = n !== id; $(n).style.display = n === id ? 'grid' : 'none'; }); }
+  function steps() { Array.prototype.forEach.call($('steps').children, function (d, k) { d.className = 'dot' + (k < i ? ' done' : k === i && !$('q').hidden ? ' now' : ''); }); }
+  function render() {
+    var s = SCENARIOS[i];
+    $('lvl').className = 'chip lv' + s.lv; $('lvl').textContent = 'المستوى ' + (i + 1) + ': ' + s.lvName; $('qn').textContent = 'سؤال ' + (i + 1) + ' من ٣';
+    $('qtitle').textContent = s.title; $('qmsg').textContent = s.msg;
+    var box = $('opts'); box.replaceChildren();
+    s.opts.forEach(function (t, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        picks[i] = k; Array.prototype.forEach.call(box.children, function (c, n) { c.setAttribute('aria-pressed', n === k ? 'true' : 'false'); });
+        $('next').disabled = false;
+      });
+      box.append(b);
+    });
+    $('next').disabled = true; $('next').textContent = i < 2 ? 'التالي' : 'افتح النتيجة والإجابات';
+    $('lockmsg').hidden = false; steps();
+  }
+  function finish() {
+    var right = 0; picks.forEach(function (p, k) { if (p === SCENARIOS[k].right) right++; });
+    $('score').textContent = new Intl.NumberFormat('ar-SA').format(right) + ' / ٣';
+    $('verdict').textContent = right === 3 ? 'ممتاز: التقطت الثلاثة، حتى الصعب.' : right === 2 ? 'جيد جداً، وسقطت في واحدة. اقرأ شرحها أدناه.' : right === 1 ? 'التقطت واحدة. الاحتيال يعتمد على السرعة، فتمهّل وراجع الشرح.' : 'لا بأس، هذا سبب التدريب. اقرأ الشرح وأعد المحاولة.';
+    var rv = $('review'); rv.replaceChildren();
+    SCENARIOS.forEach(function (s, k) {
+      var d = document.createElement('div'); d.className = 'res';
+      var h = document.createElement('div'); var ok = picks[k] === s.right; h.className = ok ? 'ok' : 'no'; h.textContent = (k + 1) + ') ' + s.title + ' — ' + (ok ? 'أصبت' : 'أخطأت');
+      var a = document.createElement('div'); a.textContent = 'الصحيح: ' + s.opts[s.right];
+      var w = document.createElement('div'); w.className = 'note'; w.textContent = s.why;
+      d.append(h, a, w); rv.append(d);
+    });
+    show('result'); i = 3; steps();
+  }
+  $('start').addEventListener('click', function () { i = 0; picks = []; show('q'); render(); });
+  $('next').addEventListener('click', function () { if (i < 2) { i++; render(); } else finish(); });
+  $('again').addEventListener('click', function () { i = 0; picks = []; show('intro'); steps(); });
+
+  // video: chosen from the device, never uploaded
+  $('vfile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', 'فيديو التيزر'); v.src = URL.createObjectURL(f);
+    $('vbox').replaceChildren(v);
+  });
+
+  // holographic tilt (CSS 3D), disabled under prefers-reduced-motion
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Array.prototype.forEach.call(document.querySelectorAll('.holo'), function (el) {
+    if (still) return;
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); el.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+    });
+    el.addEventListener('pointerleave', function () { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  });
+  show('intro'); steps();
+})();
+</script>

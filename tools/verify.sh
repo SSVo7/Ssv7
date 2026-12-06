@@ -22,6 +22,13 @@ node --test cortex/tests/router.test.mjs cortex/tests/worker.test.mjs cortex/tes
 step "Static checks on artifact pages"
 node tools/check-artifacts.mjs && ok "artifact pages" || bad "artifact pages"
 
+step "Expo app type-check"
+if [ -d app/node_modules ]; then
+  (cd app && npx --no-install tsc --noEmit >/tmp/verify-app.log 2>&1) && ok "app/ type-checks" || { bad "app/ type-check"; head -20 /tmp/verify-app.log; }
+else
+  skip "app/ type-check (run: cd app && npm install)"
+fi
+
 if node -e "require('playwright')" 2>/dev/null; then
   step "Artifact behaviour (browser)"
   node cortex/tests/artifacts.e2e.cjs >/tmp/verify-art.log 2>&1 && ok "$(grep -c '^PASS' /tmp/verify-art.log) artifact checks" || { bad "artifact checks"; grep -E '^FAIL|errors' /tmp/verify-art.log; }
