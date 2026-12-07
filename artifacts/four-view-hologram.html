@@ -1,0 +1,142 @@
+<title>محوّل الأربع زوايا</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root { --bg:#000; --card:#14171a; --edge:rgba(255,255,255,0.12); --ink:#f2f4f5; --muted:#a8afb4; --accent:#8fdcff; --on-accent:#04131b;
+    --font:-apple-system,"SF Arabic","SF Pro Text","Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); }
+  [hidden] { display:none !important; }
+  body { font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(12px,env(safe-area-inset-left,0px)); }
+  .wrap { max-width:640px; margin:0 auto; display:grid; gap:12px; }
+  h1 { margin:0; font-size:22px; font-weight:800; }
+  .note { margin:0; font-size:13px; color:var(--muted); }
+  .stage { width:100%; aspect-ratio:1/1; background:#000; border:1px solid var(--edge); border-radius:16px; overflow:hidden; display:block; }
+  canvas { width:100%; height:100%; display:block; }
+  .card { background:var(--card); border:1px solid var(--edge); border-radius:18px; padding:14px; display:grid; gap:10px; }
+  label { display:grid; gap:4px; font-size:13px; font-weight:600; color:var(--muted); }
+  input[type=range] { width:100%; accent-color:#8fdcff; min-height:34px; }
+  input[type=file] { width:100%; font:inherit; font-size:14px; color:var(--muted); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { min-height:46px; padding-inline:16px; border-radius:999px; border:1px solid var(--edge); background:rgba(255,255,255,0.08); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:var(--on-accent); border-color:transparent; }
+  .btn[aria-pressed="true"] { background:var(--ink); color:#000; }
+  ol { margin:0; padding-inline-start:22px; display:grid; gap:6px; font-size:14px; }
+  .full { position:fixed; inset:0; z-index:50; background:#000; display:grid; place-items:center; padding:0; border:0; }
+  .full { aspect-ratio:auto; border-radius:0; }
+  .full canvas { width:min(100vw,100vh); height:min(100vw,100vh); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+
+<div class="wrap" id="app">
+  <h1>محوّل الأربع زوايا</h1>
+  <p class="note">يحوّل صورة أو فيديو إلى أربع نسخ لهرم «الهولوجرام» البلاستيكي. وهو وهم بصري وليس هولوجراماً حقيقياً. كل شيء على جوالك ولا يُرفع لأي مكان.</p>
+
+  <div class="stage" id="stagebox"><canvas id="cv" aria-label="الأربع زوايا للمجسم"></canvas></div>
+
+  <div class="card">
+    <label>اختر صورة أو فيديو<input id="file" type="file" accept="image/*,video/*"></label>
+    <div class="row"><button class="btn" type="button" id="demo">المجسم التجريبي</button><button class="btn" type="button" id="pause" aria-pressed="false">إيقاف الحركة</button></div>
+    <label>الحجم: <span id="v-size">30</span>٪<input id="size" type="range" min="14" max="40" step="1" value="30"></label>
+    <label>المسافة عن المركز: <span id="v-dist">31</span>٪<input id="dist" type="range" min="14" max="42" step="1" value="31"></label>
+    <div class="row"><button class="btn" type="button" id="flip" aria-pressed="false">عكس الاتجاه (الرأس للداخل)</button></div>
+    <button class="btn primary" type="button" id="go" style="min-height:54px;font-size:18px">عرض بملء الشاشة (اضغط للخروج)</button>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0;font-size:16px">طريقة الاستخدام</h2>
+    <ol>
+      <li>اصنع هرماً من أربعة شبه منحرفات بلاستيك شفاف (علب CD أو شرائح شفافة) ملصقة بشريط.</li>
+      <li>ارفع سطوع الجوال لأقصاه، وكن في غرفة مظلمة، واضغط «عرض بملء الشاشة».</li>
+      <li>ضع الهرم **طرفه الضيق على منتصف الشاشة**، ثم انظر من الجوانب الأربعة.</li>
+      <li>لو ظهر المجسم مقلوباً، اضغط «عكس الاتجاه». ولو ظهر صغيراً أو بعيداً، غيّر الحجم والمسافة.</li>
+    </ol>
+    <p class="note">مصادر الطريقة تختلف في وضع الهرم، فتجربتك الأولى هي الحكم. الأبعاد تتغير بحسب حجم جوالك.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var src = { kind: 'demo', el: null };      // demo | image | video
+  var opt = { size: 0.30, dist: 0.31, flip: false, paused: false };
+  var full = false;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { opt.paused = true; $('pause').setAttribute('aria-pressed', 'true'); }
+
+  // ---- built-in demo object: a rotating wireframe octahedron + cube (2D projection, no WebGL) ----
+  var CUBE = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  var EDGES = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function drawDemo(g, w, h, time) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    var a = time * 0.9, b = time * 0.6, cx = w / 2, cy = h / 2, s = Math.min(w, h) * 0.28;
+    function proj(p, k) { var x = p[0] * k, y = p[1] * k, z = p[2] * k, c = Math.cos(a), si = Math.sin(a), x1 = x * c - z * si, z1 = x * si + z * c, c2 = Math.cos(b), s2 = Math.sin(b), y1 = y * c2 - z1 * s2, z2 = y * s2 + z1 * c2, f = 1 / (1 + z2 * 0.18); return [cx + x1 * s * f, cy + y1 * s * f]; }
+    g.lineWidth = Math.max(2, w * 0.012); g.lineCap = 'round';
+    function wire(k, color) { g.strokeStyle = color; var P = CUBE.map(function (p) { return proj(p, k); }); EDGES.forEach(function (e) { g.beginPath(); g.moveTo(P[e[0]][0], P[e[0]][1]); g.lineTo(P[e[1]][0], P[e[1]][1]); g.stroke(); }); }
+    wire(1, '#8fdcff'); wire(0.5, '#ffffff');
+    // a small "top" marker so orientation is visible: a bright dot above the object
+    g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(cx, cy - s * 1.45, w * 0.03, 0, 6.2832); g.fill();
+  }
+
+  // ---- composite: four copies, the top of each pointing outward (or inward when flipped) ----
+  function sourceSize() {
+    if (src.kind === 'image') return [src.el.naturalWidth || src.el.width, src.el.naturalHeight || src.el.height];
+    if (src.kind === 'video') return [src.el.videoWidth || 0, src.el.videoHeight || 0];
+    return [1, 1];
+  }
+  var tmp = document.createElement('canvas'), clock = 0, last = performance.now();
+  function drawCopy(c, cx, cy, size, rot) {
+    c.save(); c.translate(cx, cy); c.rotate(rot);
+    if (src.kind === 'demo') {
+      c.drawImage(tmp, -size / 2, -size / 2, size, size);
+    } else {
+      var d = sourceSize(), sw = d[0], sh = d[1];
+      if (sw && sh) { var k = Math.min(size / sw, size / sh); c.drawImage(src.el, -sw * k / 2, -sh * k / 2, sw * k, sh * k); }
+    }
+    c.restore();
+  }
+  function render() {
+    var dpr = window.devicePixelRatio || 1, box = cv.getBoundingClientRect(), S = Math.max(240, Math.round(box.width || 320));
+    var px = Math.round(S * dpr); if (cv.width !== px) { cv.width = px; cv.height = px; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S, S);
+    var now = performance.now(); if (!opt.paused) clock += (now - last) / 1000; last = now;
+    if (src.kind === 'demo') { tmp.width = 360; tmp.height = 360; drawDemo(tmp.getContext('2d'), 360, 360, clock); }
+    var size = S * opt.size, d = S * opt.dist, m = S / 2, add = opt.flip ? Math.PI : 0;
+    // rotation = angle so the top of the picture points away from the centre
+    drawCopy(ctx, m, m - d, size, 0 + add);                 // top copy: top points up
+    drawCopy(ctx, m + d, m, size, Math.PI / 2 + add);       // right copy: top points right
+    drawCopy(ctx, m, m + d, size, Math.PI + add);           // bottom copy: top points down
+    drawCopy(ctx, m - d, m, size, -Math.PI / 2 + add);      // left copy: top points left
+    requestAnimationFrame(render);
+  }
+
+  // ---- controls ----
+  function pick(id, key, labelId) { $(id).addEventListener('input', function () { opt[key] = parseFloat($(id).value) / 100; $(labelId).textContent = $(id).value; }); }
+  pick('size', 'size', 'v-size'); pick('dist', 'dist', 'v-dist');
+  $('flip').addEventListener('click', function () { opt.flip = !opt.flip; $('flip').setAttribute('aria-pressed', String(opt.flip)); });
+  $('pause').addEventListener('click', function () {
+    opt.paused = !opt.paused; $('pause').setAttribute('aria-pressed', String(opt.paused));
+    if (src.kind === 'video') { if (opt.paused) src.el.pause(); else src.el.play().catch(function () {}); }
+  });
+  $('demo').addEventListener('click', function () { if (src.kind === 'video') src.el.pause(); src.kind = 'demo'; src.el = null; });
+  $('file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f);
+    if (f.type.indexOf('video') === 0) {
+      var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = url;
+      v.addEventListener('loadeddata', function () { src.kind = 'video'; src.el = v; if (!opt.paused) v.play().catch(function () {}); });
+    } else {
+      var im = new Image(); im.onload = function () { src.kind = 'image'; src.el = im; }; im.src = url;
+    }
+  });
+  $('go').addEventListener('click', function () {
+    full = !full; var box = $('stagebox'); box.classList.toggle('full', full);
+    if (full) { Array.prototype.forEach.call($('app').children, function (c) { if (c !== box) c.hidden = true; }); box.addEventListener('click', exit); }
+  });
+  function exit() { full = false; var box = $('stagebox'); box.classList.remove('full'); box.removeEventListener('click', exit); Array.prototype.forEach.call($('app').children, function (c) { c.hidden = false; }); }
+
+  window.__hv = { opt: opt, src: src };
+  requestAnimationFrame(render);
+})();
+</script>

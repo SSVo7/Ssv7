@@ -106,6 +106,42 @@ function wrap(file) {
   check('fraud: tilt is off under reduced motion', (await rp.evaluate(() => document.getElementById('holo-quiz').style.getPropertyValue('--ry'))) === '');
   await rctx.close();
 
+
+  // ---- four-view hologram converter ----
+  p = await open('four-view-hologram.html');
+  await p.waitForTimeout(400);
+  const scan = () => p.evaluate(() => {
+    const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = cv.width, out = {};
+    const R = { top: [0.3 * S, 0, 0.7 * S, 0.45 * S], bottom: [0.3 * S, 0.55 * S, 0.7 * S, S], left: [0, 0.3 * S, 0.45 * S, 0.7 * S], right: [0.55 * S, 0.3 * S, S, 0.7 * S] };
+    const px = g.getImageData(0, 0, S, S).data;
+    for (const k of Object.keys(R)) {
+      const [x0, y0, x1, y1] = R[k].map(Math.round); let n = 0, lit = 0, rx = 0, ry = 0, rn = 0, bx = 0, by = 0, bn = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * S + x) * 4, r = px[i], gg = px[i + 1], b = px[i + 2]; n++;
+        if (r + gg + b > 60) lit++; if (r > 200 && gg < 90 && b < 90) { rx += x; ry += y; rn++; } if (b > 200 && r < 90 && gg < 90) { bx += x; by += y; bn++; } }
+      out[k] = { lit: lit / n, red: rn ? [rx / rn, ry / rn] : null, blue: bn ? [bx / bn, by / bn] : null };
+    }
+    const c = S >> 1, ci = (c * S + c) * 4; out.centre = px[ci] + px[ci + 1] + px[ci + 2]; return out;
+  });
+  let d = await scan();
+  check('hologram: demo object appears in all four copies', ['top', 'bottom', 'left', 'right'].every((k) => d[k].lit > 0.02));
+  check('hologram: centre stays black (nothing under the pyramid tip)', d.centre < 30);
+  const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 200, 200);
+    g.fillStyle = '#f00'; g.beginPath(); g.arc(100, 30, 18, 0, 6.3); g.fill(); g.fillStyle = '#00f'; g.beginPath(); g.arc(100, 170, 18, 0, 6.3); g.fill(); return c.toDataURL('image/png'); });
+  await p.setInputFiles('#file', { name: 'marker.png', mimeType: 'image/png', buffer: Buffer.from(png.split(',')[1], 'base64') });
+  await p.waitForTimeout(500); d = await scan();
+  const up = d.top.red && d.bottom.red && d.left.red && d.right.red;
+  check('hologram: marker image shows in all four copies', !!up && !!(d.top.blue && d.bottom.blue && d.left.blue && d.right.blue));
+  check('hologram: the top of every copy points outward (red farther out than blue)',
+    d.top.red[1] < d.top.blue[1] && d.bottom.red[1] > d.bottom.blue[1] && d.left.red[0] < d.left.blue[0] && d.right.red[0] > d.right.blue[0]);
+  await p.click('#flip'); await p.waitForTimeout(300); d = await scan();
+  check('hologram: flip makes every copy point inward',
+    d.top.red[1] > d.top.blue[1] && d.bottom.red[1] < d.bottom.blue[1] && d.left.red[0] > d.left.blue[0] && d.right.red[0] < d.right.blue[0]);
+  await p.click('#go'); await p.waitForTimeout(200);
+  check('hologram: fullscreen hides the controls', (await p.locator('.card').first().isHidden()) && (await p.locator('#stagebox.full').count()) === 1);
+  await p.click('#stagebox'); await p.waitForTimeout(100);
+  check('hologram: tap leaves fullscreen', (await p.locator('.card').first().isVisible()) && (await p.locator('#stagebox.full').count()) === 0);
+  check('hologram: no horizontal overflow, no WebGL', (await noOverflow(p)) && !(await p.evaluate(() => !!document.createElement('canvas').getContext && !!document.getElementById('cv').getContext('webgl'))));
+
   await browser.close();
   console.log(results.join('\n'));
   console.log('console/page errors:', JSON.stringify(errors));
